@@ -27,4 +27,6 @@ You only collect: no cases, no changes to rules, skills or notes, nothing sent t
 End with one line: how many chats you read, how many findings you added, and what you couldn't read.
 ```
 
+So that a failed run shows up in your inbox under that task: `bb desk job link auto_… --task task_…`. To try the job at once: `bb automation run auto_… --project proj_personal`.
+
 It uses your agent's normal limits, more on days with many chats. Pause it any time in bb's automations.
