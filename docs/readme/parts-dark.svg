@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" width="720" height="430" role="img" aria-label="How the parts fit. You talk to the voice app on your phone or Mac. It reaches the chief chat through the link service. The chief hands work to other chats. All of them write cards and tasks into Desk, which you see and answer in a browser or on the phone. Chief, chats and Desk run in bb on your own computer or server." font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="720" height="430" rx="22" fill="#0c1322"/>
+<rect x="356" y="24" width="340" height="382" rx="20" fill="#151e33" stroke="#2b3653" stroke-width="3"/>
+<text x="376" y="58" font-size="19" font-weight="700" fill="#b4bed4" text-anchor="start">bb · on your own machine</text>
+<rect x="376" y="78" width="132" height="70" rx="14" fill="#0c1322" stroke="#86a8ff" stroke-width="3"/>
+<text x="442" y="121" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="middle">★ Chief</text>
+<rect x="562" y="94" width="116" height="54" rx="14" fill="#0c1322" stroke="#86a8ff" stroke-width="3"/>
+<rect x="554" y="86" width="116" height="54" rx="14" fill="#0c1322" stroke="#86a8ff" stroke-width="3"/>
+<rect x="546" y="78" width="116" height="54" rx="14" fill="#0c1322" stroke="#86a8ff" stroke-width="3"/>
+<text x="604" y="113" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="middle">Chats</text>
+<path d="M514 108L540 108" fill="none" stroke="#86a8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 108L532.3 112.6" fill="none" stroke="#86a8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 108L532.3 103.4" fill="none" stroke="#86a8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="376" y="232" width="300" height="154" rx="14" fill="#0c1322" stroke="#e9edf7" stroke-width="3"/>
+<text x="526" y="272" font-size="27" font-weight="800" fill="#e9edf7" text-anchor="middle">Desk</text>
+<text x="526" y="308" font-size="20" font-weight="400" fill="#b4bed4" text-anchor="middle">Inbox · Chat · Tasks</text>
+<text x="526" y="336" font-size="20" font-weight="400" fill="#b4bed4" text-anchor="middle">Knowledge · Improve</text>
+<text x="526" y="368" font-size="17" font-weight="400" fill="#7c88a2" text-anchor="middle">a plugin for bb</text>
+<path d="M442 154L442 224" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M442 224L437.4 216.3" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M442 224L446.6 216.3" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M610 160L610 224" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M610 224L605.4 216.3" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M610 224L614.6 216.3" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="526" y="198" font-size="19" font-weight="400" fill="#b4bed4" text-anchor="middle">cards, tasks</text>
+<rect x="24" y="78" width="150" height="70" rx="14" fill="#151e33" stroke="#f5b942" stroke-width="3"/>
+<text x="99" y="108" font-size="22" font-weight="700" fill="#e9edf7" text-anchor="middle">Voice app</text>
+<text x="99" y="134" font-size="17" font-weight="400" fill="#b4bed4" text-anchor="middle">phone, Mac</text>
+<rect x="204" y="78" width="122" height="70" rx="14" fill="#151e33" stroke="#7c88a2" stroke-width="3"/>
+<text x="265" y="108" font-size="22" font-weight="700" fill="#e9edf7" text-anchor="middle">Link</text>
+<text x="265" y="134" font-size="17" font-weight="400" fill="#b4bed4" text-anchor="middle">dd-link</text>
+<path d="M178 113L198 113" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M198 113L190.3 117.6" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M198 113L190.3 108.4" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M178 113L185.7 108.4" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M178 113L185.7 117.6" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 113L370 113" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370 113L362.3 117.6" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370 113L362.3 108.4" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 113L337.7 108.4" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 113L337.7 117.6" fill="none" stroke="#b4bed4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="99" cy="272.0" r="19.5" fill="#f5b942"/>
+<path d="M63.0 341.0a36.0 36.0 0 0 1 72.0 0z" fill="#f5b942"/>
+<text x="99" y="368" font-size="24" font-weight="700" fill="#e9edf7" text-anchor="middle">You</text>
+<path d="M99 240L99 156" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M99 156L103.6 163.7" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M99 156L94.4 163.7" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M99 240L94.4 232.3" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M99 240L103.6 232.3" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="112" y="206" font-size="19" font-weight="400" fill="#b4bed4" text-anchor="start">talk</text>
+<path d="M146 308L368 308" fill="none" stroke="#e9edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M368 308L360.3 312.6" fill="none" stroke="#e9edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M368 308L360.3 303.4" fill="none" stroke="#e9edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M146 308L153.7 303.4" fill="none" stroke="#e9edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M146 308L153.7 312.6" fill="none" stroke="#e9edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="257" y="294" font-size="19" font-weight="400" fill="#b4bed4" text-anchor="middle">see, tap, type</text>
+</svg>

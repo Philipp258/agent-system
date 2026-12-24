@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440" role="img" aria-label="Step 2: a chief chat with three chats below it, working at the same time: tent, route, packing." font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="300" height="440" rx="22" fill="#eef1f6"/>
+<circle cx="34" cy="36" r="17" fill="#101a33"/>
+<text x="34" y="44" font-size="22" font-weight="800" fill="#eef1f6" text-anchor="middle">2</text>
+<text x="62" y="44" font-size="23" font-weight="700" fill="#101a33" text-anchor="start">Agents work</text>
+<rect x="22" y="68" width="256" height="352" rx="28" fill="#ffffff" stroke="#101a33" stroke-width="3"/>
+<text x="42" y="112" font-size="23" font-weight="700" fill="#101a33" text-anchor="start">★ Chief</text>
+<path d="M52 126v190" fill="none" stroke="#cdd5e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 168h22" fill="none" stroke="#cdd5e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="78" y="142" width="182" height="52" rx="12" fill="#eef1f6"/>
+<text x="92" y="176" font-size="22" font-weight="600" fill="#101a33" text-anchor="start">Tent</text>
+<circle cx="236" cy="168" r="13" fill="none" stroke="#2f5fe0" stroke-width="3"/>
+<path d="M232 161l10 7-10 7z" fill="#2f5fe0"/>
+<path d="M52 232h22" fill="none" stroke="#cdd5e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="78" y="206" width="182" height="52" rx="12" fill="#eef1f6"/>
+<text x="92" y="240" font-size="22" font-weight="600" fill="#101a33" text-anchor="start">Route</text>
+<circle cx="236" cy="232" r="13" fill="none" stroke="#2f5fe0" stroke-width="3"/>
+<path d="M232 225l10 7-10 7z" fill="#2f5fe0"/>
+<path d="M52 296h22" fill="none" stroke="#cdd5e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="78" y="270" width="182" height="52" rx="12" fill="#eef1f6"/>
+<text x="92" y="304" font-size="22" font-weight="600" fill="#101a33" text-anchor="start">Packing</text>
+<circle cx="236" cy="296" r="13" fill="none" stroke="#2f5fe0" stroke-width="3"/>
+<path d="M232 289l10 7-10 7z" fill="#2f5fe0"/>
+<text x="150" y="378" font-size="20" font-weight="400" fill="#44506b" text-anchor="middle">all at the same time</text>
+</svg>

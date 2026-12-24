@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440" role="img" aria-label="Step 1: a phone with any app open. You press a key and say: a used tent for two, up to 100 euros." font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="300" height="440" rx="22" fill="#0c1322"/>
+<circle cx="34" cy="36" r="17" fill="#e9edf7"/>
+<text x="34" y="44" font-size="22" font-weight="800" fill="#0c1322" text-anchor="middle">1</text>
+<text x="62" y="44" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="start">Say it</text>
+<rect x="22" y="68" width="256" height="352" rx="28" fill="#151e33" stroke="#e9edf7" stroke-width="3"/>
+<rect x="40" y="92" width="220" height="46" rx="10" fill="none" stroke="#2b3653" stroke-width="2.5"/>
+<path d="M54 109h150M54 123h96" fill="none" stroke="#2b3653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="150" width="220" height="46" rx="10" fill="none" stroke="#2b3653" stroke-width="2.5"/>
+<path d="M54 167h150M54 181h96" fill="none" stroke="#2b3653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58 212h184a16 16 0 0 1 16 16v82a16 16 0 0 1-16 16H110l-22 20v-20H58a16 16 0 0 1-16-16v-82a16 16 0 0 1 16-16z" fill="#0c1322" stroke="#f5b942" stroke-width="3" stroke-linejoin="round"/>
+<text x="58" y="246" font-size="23" font-weight="600" fill="#e9edf7" text-anchor="start">“A used tent</text>
+<text x="58" y="276" font-size="23" font-weight="600" fill="#e9edf7" text-anchor="start">for two,</text>
+<text x="58" y="306" font-size="23" font-weight="600" fill="#e9edf7" text-anchor="start">up to €100.”</text>
+<rect x="40" y="362" width="220" height="42" rx="21" fill="#0c1322" stroke="#e9edf7" stroke-width="2.5"/>
+<circle cx="62" cy="383" r="8" fill="#ff7a66"/>
+<path d="M82 378.0v10" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93 373.0v20" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 376.0v14" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M115 370.0v26" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M126 377.0v12" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M137 372.0v22" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148 375.0v16" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M159 379.0v8" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 374.0v18" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M181 377.0v12" fill="none" stroke="#b4bed4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="226" y="391" font-size="26" font-weight="700" fill="#86a8ff" text-anchor="middle">→</text>
+</svg>

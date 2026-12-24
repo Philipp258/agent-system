@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img" aria-label="The same reactions twice: dots for what a person liked and did not like. Left, two straight rule lines cut the field and four dots land on the wrong side. Right, no lines: a soft outline follows the liked dots and takes the shape of the person's taste." font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="720" height="330" rx="22" fill="#0c1322"/>
+<text x="18" y="40" font-size="19" font-weight="800" fill="#ff7a66" text-anchor="start" letter-spacing="2">RULES</text>
+<g transform="translate(14 54)">
+<rect x="0" y="0" width="340" height="210" rx="14" fill="#151e33"/>
+<path d="M196 0H326a14 14 0 0 1 14 14V196a14 14 0 0 1-14 14H196z" fill="#ff7a66" opacity=".14"/>
+<path d="M0 150H196V210H14a14 14 0 0 1-14-14z" fill="#ff7a66" opacity=".14"/>
+<path d="M196 6v198M6 150h190" fill="none" stroke="#ff7a66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="208" y="26" font-size="15" font-weight="800" fill="#ff7a66" text-anchor="start" letter-spacing="1.5">NEVER</text>
+<text x="12" y="200" font-size="15" font-weight="800" fill="#ff7a66" text-anchor="start" letter-spacing="1.5">NEVER</text>
+<circle cx="70" cy="52" r="8" fill="#3fcf9b"/>
+<circle cx="112" cy="40" r="8" fill="#3fcf9b"/>
+<circle cx="152" cy="62" r="8" fill="#3fcf9b"/>
+<circle cx="120" cy="92" r="8" fill="#3fcf9b"/>
+<circle cx="166" cy="108" r="8" fill="#3fcf9b"/>
+<circle cx="92" cy="124" r="8" fill="#3fcf9b"/>
+<circle cx="218" cy="118" r="8" fill="#3fcf9b"/>
+<circle cx="236" cy="150" r="8" fill="#3fcf9b"/>
+<circle cx="140" cy="168" r="8" fill="#3fcf9b"/>
+<circle cx="250" cy="44" r="8" fill="#ff7a66"/>
+<circle cx="292" cy="84" r="8" fill="#ff7a66"/>
+<circle cx="300" cy="160" r="8" fill="#ff7a66"/>
+<circle cx="226" cy="66" r="8" fill="#ff7a66"/>
+<circle cx="60" cy="180" r="8" fill="#ff7a66"/>
+<circle cx="36" cy="104" r="8" fill="#ff7a66"/>
+<circle cx="268" cy="186" r="8" fill="#ff7a66"/>
+<circle cx="218" cy="118" r="14" fill="none" stroke="#e9edf7" stroke-width="2.5"/>
+<circle cx="236" cy="150" r="14" fill="none" stroke="#e9edf7" stroke-width="2.5"/>
+<circle cx="140" cy="168" r="14" fill="none" stroke="#e9edf7" stroke-width="2.5"/>
+<circle cx="36" cy="104" r="14" fill="none" stroke="#e9edf7" stroke-width="2.5"/>
+</g>
+<text x="18" y="300" font-size="21" font-weight="600" fill="#e9edf7" text-anchor="start">A hard line per correction</text>
+<text x="370" y="40" font-size="19" font-weight="800" fill="#3fcf9b" text-anchor="start" letter-spacing="2">CASES</text>
+<g transform="translate(366 54)">
+<rect x="0" y="0" width="340" height="210" rx="14" fill="#151e33"/>
+<path d="M48 44C70 8 150 12 176 44c14 18 24 38 52 52 30 16 40 50 22 70-16 18-48 10-70 14-30 6-62 18-84-2-18-16 0-40-20-56C56 100 30 74 48 44z" fill="#3fcf9b" opacity=".17"/>
+<path d="M48 44C70 8 150 12 176 44c14 18 24 38 52 52 30 16 40 50 22 70-16 18-48 10-70 14-30 6-62 18-84-2-18-16 0-40-20-56C56 100 30 74 48 44z" fill="none" stroke="#3fcf9b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 7"/>
+<circle cx="70" cy="52" r="8" fill="#3fcf9b"/>
+<circle cx="112" cy="40" r="8" fill="#3fcf9b"/>
+<circle cx="152" cy="62" r="8" fill="#3fcf9b"/>
+<circle cx="120" cy="92" r="8" fill="#3fcf9b"/>
+<circle cx="166" cy="108" r="8" fill="#3fcf9b"/>
+<circle cx="92" cy="124" r="8" fill="#3fcf9b"/>
+<circle cx="218" cy="118" r="8" fill="#3fcf9b"/>
+<circle cx="236" cy="150" r="8" fill="#3fcf9b"/>
+<circle cx="140" cy="168" r="8" fill="#3fcf9b"/>
+<circle cx="250" cy="44" r="8" fill="#ff7a66"/>
+<circle cx="292" cy="84" r="8" fill="#ff7a66"/>
+<circle cx="300" cy="160" r="8" fill="#ff7a66"/>
+<circle cx="226" cy="66" r="8" fill="#ff7a66"/>
+<circle cx="60" cy="180" r="8" fill="#ff7a66"/>
+<circle cx="36" cy="104" r="8" fill="#ff7a66"/>
+<circle cx="268" cy="186" r="8" fill="#ff7a66"/>
+</g>
+<text x="370" y="300" font-size="21" font-weight="600" fill="#e9edf7" text-anchor="start">The shape of many cases</text>
+</svg>

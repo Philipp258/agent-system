@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440" role="img" aria-label="Step 4: the task Camping trip, with where it stands: tent picked, route in work, stove waiting for your answer." font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="300" height="440" rx="22" fill="#0c1322"/>
+<circle cx="34" cy="36" r="17" fill="#e9edf7"/>
+<text x="34" y="44" font-size="22" font-weight="800" fill="#0c1322" text-anchor="middle">4</text>
+<text x="62" y="44" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="start">It stays tracked</text>
+<rect x="22" y="68" width="256" height="352" rx="28" fill="#151e33" stroke="#e9edf7" stroke-width="3"/>
+<text x="42" y="108" font-size="25" font-weight="700" fill="#e9edf7" text-anchor="start">Camping trip</text>
+<text x="42" y="136" font-size="15" font-weight="700" fill="#7c88a2" text-anchor="start" letter-spacing="1.5">WHERE IT STANDS</text>
+<rect x="40" y="150" width="220" height="70" rx="12" fill="#0c1322"/>
+<circle cx="68" cy="185" r="15" fill="#3fcf9b"/>
+<path d="M61 185l5 6 9-11" fill="none" stroke="#151e33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="181" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="start">Tent</text>
+<text x="94" y="205" font-size="18" font-weight="400" fill="#b4bed4" text-anchor="start">pick-up Sat</text>
+<rect x="40" y="230" width="220" height="70" rx="12" fill="#0c1322"/>
+<circle cx="68" cy="265" r="14" fill="none" stroke="#86a8ff" stroke-width="3"/>
+<path d="M64 258l10 7-10 7z" fill="#86a8ff"/>
+<text x="94" y="261" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="start">Route</text>
+<text x="94" y="285" font-size="18" font-weight="400" fill="#b4bed4" text-anchor="start">in work</text>
+<rect x="40" y="310" width="220" height="70" rx="12" fill="#0c1322"/>
+<circle cx="68" cy="345" r="15" fill="#f5b942"/>
+<text x="68" y="352" font-size="20" font-weight="800" fill="#1a1200" text-anchor="middle">1</text>
+<text x="94" y="341" font-size="23" font-weight="700" fill="#e9edf7" text-anchor="start">Stove</text>
+<text x="94" y="365" font-size="18" font-weight="400" fill="#b4bed4" text-anchor="start">needs you</text>
+</svg>
