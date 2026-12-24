@@ -48,11 +48,11 @@ Each step works without the ones after it.
 
    ```sh
    bb project create --name Agents --root ~/agents      # prints the project's id
-   bb thread spawn --project proj_… --environment ~/agents --title "Chief of staff" \
+   bb thread spawn --project proj_… --environment ~/agents --provider claude-code --title "Chief of staff" \
      --prompt "You are my chief of staff. Read the skills chief-of-staff and desk, then run: bb desk setup --notes $HOME/agents/notes --rules $HOME/agents/CLAUDE.md"
    ```
 
-   Then open Desk in bb. New chats know about it from now on. A chat started in the first minute after installing Desk may not have its skills yet; it gets by with `bb desk --help`, later ones have them.
+   With another agent, put its id after `--provider` (`bb provider list` shows them). Then open Desk in bb; the first time, bb asks a few questions of its own (agent, projects, plugins, devices). New chats know about it from now on. A chat started in the first minute after installing Desk may not have its skills yet; it gets by with `bb desk --help`, later ones have them.
 6. **Collecting findings** (optional). A job that looks through the last day's chats: [jobs/collect-findings.md](jobs/collect-findings.md).
 7. **Voice** (optional). Install [dd-link](https://github.com/Philipp258/dd-link) next to bb with the chief's chat behind it, and the [voice app](https://github.com/Philipp258/dictate-and-delegate) on your phone or Mac.
 
@@ -71,7 +71,7 @@ Rules and notes are worth keeping in a git repository of your own, a private one
 ## What it doesn't do yet
 
 - It needs bb. The voice app and dd-link also work with Claude Code alone or any command, Desk doesn't.
-- It was built and is used by one person, on Linux with Claude Code. Other agents, several users on one server, and Windows aren't tried.
+- It was built and is used by one person, on Linux with Claude Code. On a Mac (macOS 26) the steps above were gone through once on a new, empty bb, up to the point where an agent answers: there was no sign-in for it there. Other agents, several users on one server, and Windows aren't tried.
 - There is no installer for the whole; the steps above are the setup.
 - The part of the self-learning idea that tests changes against the cases is a description and a skill, not a finished program. Collecting, making cases and the changelog are in Desk.
 - The programs change quickly; there are no promises about staying compatible.
