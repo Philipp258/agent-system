@@ -17,3 +17,5 @@ Plain Markdown files, read by you in Desk under Knowledge and by every agent tha
 - What you said about one situation is kept as what happened, in your words. It becomes a preference only if you said it in general.
 - No passwords, keys or tokens. Only where they are kept.
 - `profile.md` is the page an agent reads first.
+
+Something better looked at than read (a drawing, a small calculator) can be an HTML page: put `name.html` beside a note and `page: name.html` in the note's header. Desk opens the page; agents read the note, so it says what the page holds.
