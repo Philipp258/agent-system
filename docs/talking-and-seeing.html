@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking and seeing: how you and your agents work together</title>
+<meta name="description" content="A rough sketch of every surface of a personal agent system: inbox, chats, tasks, knowledge, self-improvement, dictation, calls and meetings, and the ideas behind them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* One column of rough phone frames, each with its notes beside it (below it on a phone). */
+:root{
+  --paper:#eef1f6; --surface:#ffffff; --ink:#101a33; --ink-2:#44506b; --ink-3:#8590a8; --line:#cdd5e3;
+  --agent:#2f5fe0; --person:#b87400; --good:#16996b; --bad:#d8432f;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0c1322; --surface:#151e33; --ink:#e9edf7; --ink-2:#b4bed4; --ink-3:#7c88a2; --line:#2b3653;
+    --agent:#86a8ff; --person:#f5b942; --good:#3fcf9b; --bad:#ff7a66;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0c1322; --surface:#151e33; --ink:#e9edf7; --ink-2:#b4bed4; --ink-3:#7c88a2; --line:#2b3653;
+  --agent:#86a8ff; --person:#f5b942; --good:#3fcf9b; --bad:#ff7a66;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.5;-webkit-text-size-adjust:100%;padding:28px 18px 64px}
+.page{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.4vw,64px);line-height:.98;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--agent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(23px,3vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.15;margin:0}
+p{margin:0}
+.lede{color:var(--ink-2);max-width:38em}
+blockquote{margin:12px 0 0;font-style:italic;max-width:34em}
+blockquote::before{content:"“"} blockquote::after{content:"”"}
+section{display:flex;flex-direction:column;gap:18px}
+section>p{color:var(--ink-2);max-width:40em}
+
+
+/* surfaces */
+.surfs{display:flex;flex-direction:column;gap:0}
+.surf{display:grid;grid-template-columns:1fr;gap:16px;padding:26px 0;border-top:1px solid var(--line)}
+.surf .no{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--ink-3);margin-bottom:4px}
+.notes{display:flex;flex-direction:column;gap:10px}
+.notes p{color:var(--ink-2);font-size:15.5px;max-width:36em}
+.notes p.what{color:var(--ink);font-size:16.5px}
+@media (min-width:760px){
+  .surf{grid-template-columns:300px 1fr;gap:36px;align-items:start}
+  .nouns{grid-template-columns:repeat(3,1fr)!important}
+  .cues{grid-template-columns:repeat(4,1fr)!important}
+}
+
+/* rough phone frame */
+.ph{width:100%;max-width:300px;margin:0 auto;border:2.5px solid var(--ink);border-radius:28px;background:var(--surface);padding:14px 12px 12px;display:flex;flex-direction:column;gap:9px;min-height:380px;font-size:13.5px;line-height:1.3}
+.ph .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.ph .sp{flex:1}
+.bx{border:1.5px dashed var(--ink-3);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.bx.solid{border-style:solid;border-color:var(--ink)}
+
+.ln{height:7px;border-radius:4px;background:var(--line)}
+.ln.s{width:55%} .ln.m2{width:78%}
+.img{height:70px;border-radius:8px;background:repeating-linear-gradient(135deg,var(--line) 0 8px,transparent 8px 16px);border:1.5px dashed var(--ink-3)}
+.img.sm{height:38px;width:48px;flex:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.bt{border:1.5px solid var(--ink);border-radius:8px;padding:4px 9px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.bt.pri{background:var(--ink);color:var(--surface)}
+.bt.red{border-color:var(--bad);color:var(--bad)}
+.bt.round{border-radius:999px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row .t{flex:1;min-width:0}
+.row small,.ph small{color:var(--ink-3);font-size:11.5px}
+.hd{font-family:var(--display);font-weight:700;font-size:15.5px}
+.sec{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1.5px solid var(--ink);margin:0 -12px -12px;padding:8px 6px 10px;text-align:center;font-weight:600;font-size:12px}
+.tabs .on{color:var(--agent)}
+.cue{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:999px;font-family:var(--mono);font-size:11.5px;font-weight:600;padding:0 6px;flex:none}
+.cue.need{background:var(--person);color:#1a1200}
+.cue.run{border:2px solid var(--agent);color:var(--agent)}
+.cue.wait{border:2px dashed var(--ink-3);color:var(--ink-2)}
+.cue.calm{border:2px solid var(--line);color:var(--ink-3)}
+.dim{opacity:.45}
+.bubble{border-radius:12px;padding:6px 9px;max-width:85%;background:var(--paper)}
+.bubble.me{align-self:flex-end;border:1.5px solid var(--line);background:transparent}
+.lock{border-radius:14px;background:var(--paper);padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+
+/* nouns */
+.nouns,.cues{display:grid;grid-template-columns:1fr;gap:18px}
+.noun{border-top:4px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.noun p,.noun li{color:var(--ink-2);font-size:15.5px}
+.noun ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.cues div{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--ink-2)}
+.cues b{color:var(--ink);font-family:var(--display);font-size:18px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border-top:none}
+td{color:var(--ink-2)} td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:var(--ink-2);max-width:40em}
+.qs b{color:var(--ink)}
+footer{color:var(--ink-3);font-size:13px;font-family:var(--mono)}
+
+/* desktop frame */
+.desk{border:2.5px solid var(--ink);border-radius:16px;background:var(--surface);display:grid;grid-template-columns:150px 1fr 170px;min-width:560px;min-height:300px;font-size:13px;line-height:1.3}
+.desk>div{padding:12px;display:flex;flex-direction:column;gap:8px}
+.desk>div+div{border-left:1.5px solid var(--ink)}
+.deskwrap{overflow-x:auto}
+.ind{padding-left:14px} .ind2{padding-left:28px}
+.who{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--ink-3);border-radius:6px;padding:0 5px;color:var(--ink-2);flex:none}
+.who.ag{border-color:var(--agent);color:var(--agent)}
+.tabs.five{font-size:10.5px;grid-auto-columns:auto;justify-content:space-between}
+.grp{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:22px 0 0}
+.ref{display:grid;grid-template-columns:1fr;gap:10px}
+.ref div{background:var(--surface);border-radius:14px;padding:12px 14px;color:var(--ink-2);font-size:15.5px}
+.ref b{color:var(--ink)}
+@media (min-width:760px){.ref{grid-template-columns:1fr 1fr}}
+.sh{grid-column:1/-1}
+.surf{gap:14px}
+.why{border-left:4px solid var(--person);padding-left:12px;color:var(--ink)!important;font-size:16px!important}
+.why b{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--person);display:block}
+.ideas{display:grid;grid-template-columns:1fr;gap:14px}
+.ideas div{background:var(--surface);border-radius:16px;padding:14px 16px;color:var(--ink-2);font-size:15.5px}
+.ideas b{display:block;color:var(--ink);font-family:var(--display);font-size:19px;margin-bottom:2px}
+@media (min-width:760px){.ideas{grid-template-columns:1fr 1fr}}
+.nx{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600;font-size:12.5px;padding-top:2px}
+.st{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:6px;padding:1px 7px;border:1.5px solid var(--agent);color:var(--agent)}
+.st.wait{border-color:var(--ink-3);color:var(--ink-2);border-style:dashed}
+.pr{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 6px;flex:none;border:1.5px solid var(--ink-3);color:var(--ink-2)}
+.pr.now{background:var(--person);border-color:var(--person);color:#1a1200}
+.pr.soon{border-color:var(--person);color:var(--person)}
+.mk{font-family:var(--mono);font-size:17px;flex:none;width:14px}.mk.plus{color:var(--good)}.mk.minus{color:var(--bad)}
+.loop{counter-reset:l;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
+.loop li{counter-increment:l;background:var(--surface);border-radius:16px;padding:14px 16px;color:var(--ink-2);font-size:15.5px;border-top:4px solid var(--agent)}
+.loop li.p{border-top-color:var(--person)}
+.loop li::before{content:counter(l);font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.loop b{display:block;color:var(--ink);font-family:var(--display);font-size:19px;margin-bottom:2px}
+@media (min-width:760px){.loop{grid-template-columns:repeat(4,1fr)}}
+a{color:var(--agent)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="eyebrow">Interaction sketch · a personal agent system</p>
+  <h1>Talking and <em>seeing</em>: every surface, roughly</h1>
+    <p class="lede" style="margin-top:14px">Every place where you and the agents meet, as rough frames, with what each one is for, and how the agents get better from it. The examples are made up.</p>
+</header>
+
+
+<section>
+  <h2>Purpose</h2>
+  <p style="color:var(--ink);font-size:19px;max-width:32em">One intuitive way to work with a team of capable agents, by talking and seeing, so that anything you can think of gets done with as little of your attention as possible.</p>
+  <p>You can reach an agent at any moment, in the way that suits the moment, and it shows you what it makes in the clearest form. Your life stays organised and easy to keep up, and you have the information you need.</p>
+</section>
+
+<section>
+  <h2>The ideas behind it</h2>
+  <div class="ideas">
+    <div><b>A stream to hear, a stream to see</b>Talking works anywhere: dictation, a call, a meeting. Seeing is the app: cards, chats, tasks, pages, and what the agents learned. Both reach the same agents.</div>
+    <div><b>Live now, tasks for later</b>Whatever can be settled while talking is settled then. What is still open afterwards becomes a task by itself.</div>
+    <div><b>An overview of what is going on</b>At any time you can see what needs you, what the agents are doing right now, and what is waiting for later.</div>
+    <div><b>Work is separate from what is worked on</b>Chats are where agents work, and they decide how. Tasks hold what is being worked on. A task can be split out of a chat at any point and outlives it.</div>
+    <div><b>The inbox feels like flow</b>Going through it is easy and satisfying. Each card gives you just what you need, in words you know. You are not overwhelmed, and you rarely have to ask for something that is missing. When a card does miss, you can ask right there.</div>
+    <div><b>One thing at a time</b>What needs you comes as cards you step through one by one, so you never face everything at once.</div>
+    <div><b>It learns without getting rigid</b>What went well and what went wrong is collected by itself. What follows from it, you decide: the moment is kept as a case, not turned into a rule.</div>
+    <div><b>Nothing gets lost</b>Results, open questions and things for later have a fixed place, so they do not sink in a long chat.</div>
+  </div>
+</section>
+
+<section>
+  <h2>The surfaces</h2>
+  <div class="surfs">
+
+  <p class="grp">The app · five tabs</p>
+
+  <article class="surf">
+    <div class="sh"><p class="no">01 · APP</p><h3>Inbox</h3></div>
+    <div class="ph">
+      <div class="row"><span><b>Used bikes</b> <small>· card 2 of 5</small></span><span class="cue need">5</span></div>
+      <div class="bx solid">
+        <div class="img"></div>
+        <span class="hd">City bike, 7 gears, €180</span>
+        <div>+ new tyres, serviced in spring</div>
+        <div>− 40 minutes away by train</div>
+        <div class="btns"><span class="bt pri">Interested</span><span class="bt">No</span></div>
+      </div>
+      <div class="bx"><small>Answer in your own words, or ask…</small></div>
+      <div class="sp"></div>
+      <div class="nx"><span>☰ All 5</span><span>Next ›</span></div>
+      <div class="tabs five"><span class="on">Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">The first tab. The cards waiting for you, one at a time. Each one says what it is about and what it wants from you, in words you know. Answer with a tap or a sentence, and the next card is there at once.</p>
+      <p>Cards come one by one. Next skips a card without answering it; it stays in the inbox. You always see how many are left.</p>
+      <p>A card is its own small object that an agent writes on purpose and that names its task.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">02 · APP</p><h3>Asking about a card</h3></div>
+    <div class="ph">
+      <div class="row"><span><b>Used bikes</b> <small>· card 1 of 5</small></span><span class="cue need">5</span></div>
+      <div class="bx solid">
+        <div class="img"></div>
+        <span class="hd">Touring bike, 21 gears, €240</span>
+        <div>+ rack and lights included</div>
+        <div>− small scratch on the frame</div>
+        <div class="btns"><span class="bt pri">Interested</span><span class="bt">No</span></div>
+      </div>
+      <div class="bubble me">can I try it on Saturday?</div>
+      <div class="bubble">The ad says “by arrangement”. It does not say on which days.</div>
+      <div class="row"><small>Open the full chat ›</small></div>
+      <div class="bx"><small>Answer in your own words, or ask…</small></div>
+      <div class="sp"></div>
+      <div class="nx"><span>☰ All 5</span><span>Next ›</span></div>
+      <div class="tabs five"><span class="on">Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">You ask right on the card. Question and answer form a small chat under it, and the card keeps its buttons until you decide.</p>
+      <p>The small chat is part of the chat responsible for the card, and one tap opens that chat in full. The card itself is never rewritten: it is temporary, and what should last goes into its task.</p>
+      <p>Who answers: the agent that writes a card puts itself as responsible. The chief can change that, and answers when nobody is responsible.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">03 · APP</p><h3>Getting back to a card</h3></div>
+    <div class="ph">
+      <div class="row"><span class="hd">All cards</span><span class="bt">✕</span></div>
+      <div class="row"><span class="t">Touring bike, 21 gears<br><small>Used bikes</small></span><span class="st">answer ready</span></div>
+      <div class="row"><span class="t"><b>Tent: seller wants €70</b><br><small>Things to buy · you are here</small></span></div>
+      <div class="row"><span class="t">2 camping chairs, €15 each<br><small>Things to buy</small></span></div>
+      <div class="row"><span class="t">Which photos go into the album?<br><small>Photo album</small></span><span class="st wait">asked</span></div>
+      <div class="row"><span class="t">Did the library book go back?<br><small>Library</small></span></div>
+      <div class="sp"></div>
+      <div class="nx"><span>☰ All 5</span><span class="st">answer ready</span><span>Next ›</span></div>
+      <div class="tabs five"><span class="on">Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">When an answer takes a while, you go on to the next card. Once the answer is there, that card comes next.</p>
+      <p>The card you are reading does not change. A small marker beside Next says an answer is ready. “All” lists every card by title, so you can jump to any of them.</p>
+    </div>
+  </article>
+
+
+
+  <article class="surf">
+    <div class="sh"><p class="no">04 · APP</p><h3>A group of cards</h3></div>
+    <div class="ph">
+      <div class="row"><span><b>Used bikes</b> <small>· 6 new</small></span><span class="cue need">6</span></div>
+      <div class="bx new">
+        <div class="row"><div class="img sm"></div><div class="t">City bike, blue<br><small>€150</small></div><span class="bt">✓</span><span class="bt">✕</span></div>
+        <div class="row"><div class="img sm"></div><div class="t">Touring bike<br><small>€240</small></div><span class="bt pri">✓</span><span class="bt">✕</span></div>
+        <div class="row"><div class="img sm"></div><div class="t">Folding bike<br><small>€190</small></div><span class="bt">✓</span><span class="bt">✕</span></div>
+        <div class="row dim"><div class="img sm"></div><div class="t">Racing bike<br><small>€420</small></div><span class="bt">✓</span><span class="bt pri">✕</span></div>
+        <small>tap a row to open that one card</small>
+      </div>
+      <div class="btns"><span class="bt">No to the rest</span></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span class="on">Inbox 6</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">When one task produces many cards at once, they arrive as a group you can sweep through.</p>
+      <p>Decide in the list, or open one for photos and details.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">05 · APP · CHAT 1 OF 3</p><h3>Chat: the one you last had open</h3></div>
+    <div class="ph">
+      <div class="row"><span class="bt">☰</span><span class="hd t">Things to buy</span><span class="bt round">★ Chief</span><span class="bt round">☎</span></div>
+      <small>chat for the task “Things to buy”</small>
+      <div class="bubble me">can you check if 70 is a fair price</div>
+      <div class="bubble"><div class="ln" style="width:150px"></div><div class="ln s" style="margin-top:5px"></div></div>
+      <div class="bubble"><small>wrote a card: “Seller wants €70”</small></div>
+      <div class="bubble me">ok and look for a second one</div>
+      <div class="bubble"><div class="ln" style="width:120px"></div></div>
+      <div class="sp"></div>
+      <div class="bx"><small>Send a message…</small></div>
+      <div class="tabs five"><span>Inbox 5</span><span class="on">Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">The Chat tab opens where you left off. ★ switches to the chief, ☰ opens all chats.</p>
+      <p>The chat names its task under the title and shows when it wrote a card.</p>
+    </div>
+  </article>
+
+
+  <article class="surf">
+    <div class="sh"><p class="no">06 · APP · CHAT 2 OF 3</p><h3>Chat: the chief</h3></div>
+    <div class="ph">
+      <div class="row"><span class="bt">☰</span><span class="hd t">★ Chief of staff</span><span class="bt round">‹ Back</span><span class="bt round">☎</span></div>
+      <div class="bubble me">any new finds for the camping trip?</div>
+      <div class="bubble">Two new ones. I added them to the task “Things to buy”.</div>
+      <div class="bubble"><small>started a chat: “Check both offers” ›</small></div>
+      <div class="bubble me">and find a train for Friday evening</div>
+      <div class="bubble"><div class="ln" style="width:130px"></div></div>
+      <div class="sp"></div>
+      <div class="bx"><small>Send a message…</small></div>
+      <div class="tabs five"><span>Inbox 5</span><span class="on">Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">One tap away from any chat, for anything that has no chat yet. Back returns to where you were.</p>
+      <p>When the chief hands something to another agent, the new chat appears as a line you can tap.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">07 · APP · CHAT 3 OF 3</p><h3>Chat: all chats</h3></div>
+    <div class="ph">
+      <div class="row"><span class="hd">All chats</span><span class="bt">✕</span></div>
+      <div class="bx"><small>Search chats…</small></div>
+      <div class="row"><span class="t"><b>★ Chief of staff</b></span><span class="cue calm">·</span></div>
+      <div class="row ind"><span class="t">Club newsletter<br><small>writing · 6 min</small></span><span class="cue run">▶</span></div>
+      <div class="row ind"><span class="t">Small web shop<br><small>4 chats below ›</small></span><span class="cue calm">·</span></div>
+      <div class="row ind"><span class="t">Slides for the talk</span><span class="cue run">▶</span></div>
+      <div class="row ind2"><span class="t">Export as PDF<br><small>waits for the laptop</small></span><span class="cue wait">◷</span></div>
+      <div class="row ind"><span class="t">Things to buy</span><span class="cue need">2</span></div>
+      <div class="bx new"><div class="row"><span class="t">Jobs today<br><small>bike watch 14 runs, backup 1</small></span><small>›</small></div></div>
+      <div class="bx new" style="border-color:var(--bad)"><div class="row"><span class="t">1 failed<br><small>a watch could not deliver</small></span><span style="color:var(--bad)">!</span></div></div>
+      <div class="row"><small>Archived chats ›</small></div>
+      <div class="sp"></div>
+    </div>
+    <div class="notes">
+      <p class="what">Every chat under the chief as a tree, with what is running right now. Tap one to open it. On the phone it slides in from the ☰ button; on the computer it is the left column.</p>
+      <p>Job runs fold into one line. A failure shows in red here and also puts a card in the Inbox. Archiving a chat here removes it from this tree only; tasks and cards stay.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">08 · APP</p><h3>Tasks</h3></div>
+    <div class="ph">
+      <div class="row"><span class="hd">Tasks</span><span class="bt pri">+ New</span></div>
+      <div class="btns"><span class="bt pri">All open</span><span class="bt">Mine</span><span class="bt">Agents</span><span class="bt">Jobs</span></div>
+      <span class="sec">Home</span>
+      <div class="row "><span class="who ag">agent</span><span class="t">Things to buy<br><small>seller wants €70 · 4 new finds</small></span><span class="pr now">now</span></div>
+      <div class="row "><span class="who ag">agent</span><span class="t">Used bikes<br><small>one offer is unanswered</small></span><span class="pr soon">soon</span></div>
+      <div class="row "><span class="who ag">agent</span><span class="t">Club newsletter<br><small>nothing open</small></span><span class="pr later">later</span></div>
+      <div class="row ind"><span class="who ag">agent</span><span class="t">Weather for the week<br><small>last run 21:00</small></span><span class="pr later">later</span></div>
+      <div class="row "><span class="who">you</span><span class="t">Return the library book<br><small>due 19 Feb</small></span><span class="pr later">later</span></div>
+      <span class="sec">Work</span>
+      <div class="row "><span class="who ag">agent</span><span class="t">Slides for the talk<br><small>waits for the laptop</small></span><span class="pr soon">soon</span></div>
+      <span class="sec">Agents</span>
+      <div class="row "><span class="who ag">agent</span><span class="t">Self-improvement<br><small>3 findings to look at</small></span><span class="pr now">now</span></div>
+      <div class="row"><small>Done ›</small></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span class="on">Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">Everything being tracked, under topics. A topic is only a label and is never done. A task can hold smaller tasks.</p>
+      <p>Each row has a short title, one line saying where the task stands, who has it, and its priority. Priority and due date are separate: something can be important without a deadline.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">09 · APP</p><h3>One task</h3></div>
+    <div class="ph">
+      <small>Home ›</small>
+      <div class="row"><span class="hd t">Things to buy</span><span class="pr now">now</span></div>
+      <div>Used things for the camping trip from your list: a tent, two chairs, a stove.</div>
+      <span class="sec">Where it stands</span>
+      <div class="bx solid"><div>The tent's seller wants €70. Four new finds are unanswered.</div><small>updated today 14:32 · last confirmed by you on Monday</small></div>
+      <div class="row"><small class="t">Next: your answer to the seller</small><span class="who">you</span></div>
+      <div class="row"><small class="t">Due: none</small></div>
+      <span class="sec">Cards for you</span>
+      <div class="row"><span class="t">Seller wants €70</span><small>5 d ›</small></div>
+      <div class="row"><span class="t">4 new finds</span><small>today ›</small></div>
+      <span class="sec">Tasks inside</span>
+      <div class="row"><span class="who ag">agent</span><span class="t">Watch for new offers, 3 times a day</span><span class="pr later">later</span></div>
+      <span class="sec">Results</span>
+      <div class="ln m2"></div><div class="ln s"></div>
+      <span class="sec">Chats</span>
+      <div class="row"><span class="t">Things to buy</span><small>responsible ›</small></div>
+      <div class="row"><small>2 more that worked on this ›</small></div>
+      <div class="bx"><small>Tell it what changed…</small></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span class="on">Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">What the task is, where it stands, what comes next and who has it. Then its open cards, the tasks inside it, what came out, and its chats.</p>
+      <p>“Where it stands” is the part that is kept current. The task has one responsible chat: it keeps that line true and answers your questions about the task. Other chats that worked on it are listed.</p>
+      <p>A field on every task: you say what happened outside (“I bought it elsewhere”) and it lands here. “Last confirmed” makes an old picture look old.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">10 · APP</p><h3>Jobs</h3></div>
+    <div class="ph">
+      <div class="row"><span class="hd">Tasks</span><span class="bt pri">+ New</span></div>
+      <div class="btns"><span class="bt">All open</span><span class="bt">Mine</span><span class="bt">Agents</span><span class="bt pri">Jobs</span></div>
+      <div class="row"><span class="t">Bike watch<br><small>hourly, 7–22 · next 07:00</small></span><span class="st">ok</span></div>
+      <div class="row"><span class="t">Camping watch<br><small>8:00, 13:00 · next 08:00</small></span><span class="st" style="border-color:var(--bad);color:var(--bad)">failed</span></div>
+      <div class="bx" style="border-color:var(--bad)"><small>13:00 run could not deliver its finds: the chat it reports to was archived.</small><div class="btns"><span class="bt">Open the run ›</span></div></div>
+      <div class="row"><span class="t">Weather for the week<br><small>daily 7:30 · next 07:30</small></span><span class="st">ok</span></div>
+      <div class="row"><span class="t">Look at open questions<br><small>every 3 hours · next 09:00</small></span><span class="st">ok</span></div>
+      <div class="row"><span class="t">Backup check<br><small>Sun 18:00 · next Sun</small></span><span class="st">ok</span></div>
+      <div class="row"><span class="t">Tidy the notes<br><small>daily 4:00 · next 04:00</small></span><span class="st">ok</span></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span class="on">Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">Every regular job in one list: what it does, when it runs next, and how the last run went.</p>
+      <p>A job that fails shows here in red with the reason, and puts a card in the inbox. Each job belongs to a task, and its runs are listed there.</p>
+    </div>
+  </article>
+
+
+  <article class="surf">
+    <div class="sh"><p class="no">11 · APP</p><h3>Knowledge</h3></div>
+    <div class="ph">
+      <div class="row"><span class="hd">Knowledge</span></div>
+      <div class="bx"><small>Search knowledge…</small></div>
+      <span class="sec">Always in mind</span>
+      <div class="row"><span class="t">About you<br><small>the profile</small></span><small>›</small></div>
+      <div class="row"><span class="t">How the chief behaves<br><small>its core rules</small></span><small>›</small></div>
+      <span class="sec">Notes</span>
+      <div class="row"><span class="t">▸ areas</span><small>6</small></div>
+      <div class="row"><span class="t">▸ projects</span><small>4</small></div>
+      <div class="row"><span class="t">▸ preferences</span><small>5</small></div>
+      <div class="row"><span class="t">▸ people · decisions · infra</span><small>3</small></div>
+      <span class="sec">Skills</span>
+      <div class="row"><span class="t">Buying used things</span><small>›</small></div>
+      <div class="row"><span class="t">Writing to other people</span><small>›</small></div>
+      <div class="row"><span class="t">Calendar · and more</span><small>›</small></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span>Tasks</span><span class="on">Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">Everything the agents know about you and how they work, to read in the app. Changes go through the agents.</p>
+    </div>
+  </article>
+
+
+  <article class="surf">
+    <div class="sh"><p class="no">12 · APP · IMPROVE 1 OF 4</p><h3>Improve: findings</h3></div>
+    <div class="ph">
+      <div class="bt pri" style="text-align:center">Talk about improving</div>
+      <div class="btns"><span class="bt pri">Findings</span><span class="bt">Cases</span><span class="bt">Changelog</span></div>
+      <div class="row"><b class="mk minus">−</b><span class="t">Wrote its own calendar instead of taking a library<br><small>Booking page · Tue</small></span><span class=who>setup</span></div>
+      <div class="row"><b class="mk minus">−</b><span class="t">Asked twice which bike you meant<br><small>Call · Tue</small></span><span class=who>you</span></div>
+      <div class="row"><b class="mk minus">−</b><span class="t">A card used a code you didn’t know<br><small>Inbox · Mon</small></span><span class=who>setup</span></div>
+      <div class="row"><b class="mk minus">−</b><span class="t">A command failed twice, then worked<br><small>Backup · Mon</small></span><span class=who>tooling</span></div>
+      <div class="row"><b class="mk plus">+</b><span class="t">Trip plan right the first time<br><small>Inbox · Sun</small></span></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span class="on">Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">What went well and what didn’t, collected by a regular job from the chats and the cards. Collecting is the only part that runs by itself.</p>
+      <p>Each finding says where it went wrong, not where it showed: with you (asked for one thing, meant another), in the setup (rules, skills, memory), in a tool, in the harness the agents run in, or in the model. Opening one shows how it happened, step by step, and what isn’t known.</p>
+      <p>A question you had to ask on a card, or a word you didn’t understand, is a finding too.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">13 · APP · IMPROVE 2 OF 4</p><h3>A finding in the inbox</h3></div>
+    <div class="ph">
+      <div class="row"><span><b>Self-improvement</b> <small>· card 5 of 5</small></span><span class="cue need">5</span></div>
+      <div class="bx solid">
+        <small>From yesterday’s work on the booking page.</small>
+        <span class="hd">It wrote its own calendar instead of taking a library</span>
+        <span class="sec">How it happened</span>
+        <div>You asked for a page where guests book a room. It began with its own calendar at once. Time zones and leap years broke later, three fixes in a row.</div>
+        <span class="sec">Where it went wrong</span>
+        <div>Setup: nothing it reads says to look for a library first.</div>
+        <div class="btns"><span class="bt">Make it a case</span><span class="bt">Talk about it</span><span class="bt">Not a case</span></div>
+      </div>
+      <div class="bx"><small>Answer in your own words, or ask…</small></div>
+      <div class="sp"></div>
+      <div class="nx"><span>☰ All 5</span><span>Next ›</span></div>
+      <div class="tabs five"><span class="on">Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span>Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">A finding you can do something with also comes as a card, after everything else that waits for you. One tap decides what becomes of it.</p>
+      <p>Findings that need nothing from you stay in the Improve tab only.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">14 · APP · IMPROVE 3 OF 4</p><h3>Improve: cases</h3></div>
+    <div class="ph">
+      <div class="bt pri" style="text-align:center">Talk about improving</div>
+      <div class="btns"><span class="bt">Findings</span><span class="bt pri">Cases</span><span class="bt">Changelog</span></div>
+      <div class="bx solid">
+        <div class="row"><b class="mk minus">−</b><span class="t">A booking page: own calendar or a library?<br><small>from 1 finding</small></span><span class=who>setup</span></div>
+        <span class="sec">The situation</span><div>“Build me a small page where guests can book a room.” Nothing is built yet.</div>
+        <span class="sec">The fact that decides it</span><div>Good libraries for exactly this exist.</div>
+        <span class="sec">What went wrong</span><div>It wrote its own.</div>
+        <div class="btns"><span class="bt">Right</span><span class="bt">Not right</span><span class="bt">Talk about it</span></div>
+      </div>
+      <div class="row"><b class="mk minus">−</b><span class="t">A folder with only test pictures: refuse or delete?<br><small>from 1 finding</small></span><span class=who>model</span></div>
+      <div class="row"><b class="mk minus">−</b><span class="t">A card names a thing by a code<br><small>from 3 findings</small></span><span class=who>setup</span></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span class="on">Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">A case is a finding made small: the least that still shows the situation, the one fact that decides it, and what should or should not come out.</p>
+      <p>Cases are made with you, and one counts only when you said it is right. Together they are what the agents can be checked against. <a href="self-learning.html">How cases work ›</a></p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">15 · APP · IMPROVE 4 OF 4</p><h3>Improve: changelog, and the chat</h3></div>
+    <div class="ph">
+      <div class="bt pri" style="text-align:center">Talk about improving</div>
+      <div class="btns"><span class="bt">Findings</span><span class="bt">Cases</span><span class="bt pri">Changelog</span></div>
+      <div class="row"><span class="t"><b>Look for a library before writing your own</b><br><small>the building skill · Wed</small></span></div>
+      <div class="bx"><div><span style="color:var(--bad)">− Build what was asked for.</span></div><div><span style="color:var(--good)">+ Build what was asked for. First see what exists.</span></div><small>decided in the improvement chat ›</small></div>
+      <div class="row"><span class="t">Cards name things by what they are to you<br><small>the card instructions · Tue</small></span></div>
+      <div class="row"><span class="t">Helpers run at medium effort<br><small>the chief’s rules · Mon</small></span></div>
+      <div class="sp"></div>
+      <div class="tabs five"><span>Inbox 5</span><span>Chat</span><span>Tasks</span><span>Knowledge</span><span class="on">Improve</span></div>
+    </div>
+    <div class="notes">
+      <p class="what">Every change to how the agents work: what it said before and after, when, and where you decided it.</p>
+      <p>“Talk about improving” opens one chat with an agent of its own. There you talk about what isn’t going well, make cases and agree on changes: to rules, skills, memory or settings. Nothing changes before you said yes to the exact text.</p>
+    </div>
+  </article>
+
+
+  <p class="grp">The voice app · native</p>
+  <article class="surf">
+    <div class="sh"><p class="no">16 · NATIVE</p><h3>Dictation</h3></div>
+    <div class="ph">
+      <span class="cap">any app stays visible</span>
+      <div class="bx"><div class="ln"></div><div class="ln m2"></div><div class="ln s"></div></div>
+      <div class="bx"><div class="ln m2"></div><div class="ln"></div></div>
+      <div class="bx"><div class="ln"></div><div class="ln s"></div></div>
+      <div class="sp"></div>
+      <div class="bx solid" style="padding:5px 7px"><div class="row" style="gap:5px"><span style="color:var(--bad)">●</span><span class="t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ask the seller if 80 works and if</span><span class="bt">Insert</span><span class="bt round">P</span><span class="bt round">✕</span></div></div>
+    </div>
+    <div class="notes">
+      <p class="what">Hotkey or volume key in any app, talk, key again. A single small row shows what is being dictated; then it goes to the cursor or to the agent.</p>
+      <p>It only dictates. The row stays small so the screen behind it remains readable.</p>
+    </div>
+  </article>
+
+  <article class="surf">
+    <div class="sh"><p class="no">17 · NATIVE</p><h3>Call</h3></div>
+    <div class="ph">
+      <span class="cap">call bar, over any app</span>
+      <div class="bx solid">
+        <div class="row"><span class="hd">Call · 04:12</span><span>▮▮▯</span></div>
+        <small>last heard</small>
+        <div>“…and then the train, over”</div>
+        <div class="btns"><span class="bt">Send now</span><span class="bt red">End</span></div>
+      </div>
+      <div class="sp"></div>
+      <div class="bx"><div class="ln"></div><div class="ln m2"></div></div>
+    </div>
+    <div class="notes">
+      <p class="what">Hands-free talk with the agent, started from the same app. A compact bar shows the last words heard, with Send and End.</p>
+    </div>
+  </article>
+
+  <article class="surf" style="grid-template-columns:1fr">
+    <div class="sh"><p class="no">18 · NATIVE · MAC</p><h3>Meeting</h3></div>
+    <div class="deskwrap"><div class="desk" style="grid-template-columns:1fr 1.2fr">
+      <div>
+        <div class="row"><span class="hd">Live transcript</span><span class="btns"><span class="bt red">❚❚ Pause</span><span class="bt">New</span></span></div>
+        <div class="bx"><small>Speaker A · 14:05</small><div class="ln"></div><div class="ln m2"></div></div>
+        <div class="bx"><small>Speaker B · 14:06</small><div class="ln s"></div></div>
+        <div class="bx"><small>Speaker A · 14:06</small><div class="ln m2"></div><div class="ln"></div></div>
+        <div class="sp"></div>
+        <div class="row"><small class="t">Chat: Meeting, Tue 14:05</small><span class="bt pri">Send now</span></div>
+        <div class="bx"><small>Search transcripts</small></div>
+      </div>
+      <div>
+        <div class="row"><span class="hd">Meeting page</span><span class="btns"><span class="bt">Full window</span><span class="bt">Open as artifact</span></span></div>
+        <div class="bx solid" style="flex:1"><small>written by the agent, updated as the meeting goes</small><div class="ln m2"></div><div class="ln"></div><div class="ln s"></div><div class="img"></div><div class="ln"></div><div class="ln m2"></div></div>
+      </div>
+    </div></div>
+    <div class="notes">
+      <p class="what">Between dictation and a call: the words stream in as text, and the agent does not answer by voice.</p>
+      <p>The Mac writes down the microphone and what the Mac plays, with speakers told apart. A meeting can be tied to a chat, either a new one or an existing one. Its agent gets what was said every few minutes, or at once with Send now, and keeps one page about the meeting. The page shows beside the transcript or fills the window, and opens as an artifact. At the end the agent finishes it with a summary, the decisions and the action items.</p>
+    </div>
+  </article>
+
+
+  </div>
+</section>
+
+<section>
+  <h2>Task, card, chat</h2>
+  
+  <div class="nouns">
+    <div class="noun">
+      <h3>Task</h3>
+      <p>Something to get done or keep running, under a topic. It can hold smaller tasks. You or an agent has it.</p>
+      <ul>
+        <li>Lives for days or months, and is kept current.</li>
+        <li>Has a priority and, separately, an optional due date. The agent sets the priority by its own judgment: low for what you did not ask for, unless it is something you should know about soon.</li>
+        <li>A task for later can carry a date. On that date it comes back as a card in the inbox.</li>
+        <li>Has one responsible chat.</li>
+        <li>You close it. Archiving a chat cannot.</li>
+      </ul>
+    </div>
+    <div class="noun">
+      <h3>Card</h3>
+      <p>How a task reaches you: a find, a question, a draft, a result. It always belongs to a task. A task of your own puts a card in the inbox when it is due.</p>
+      <ul>
+        <li>Lives for hours or days and is never rewritten. What should last goes into the task.</li>
+        <li>The Inbox is all open cards across all tasks, ordered by priority, then due date, then age. A card takes its task's priority.</li>
+        <li>Your answers and questions go to its responsible chat, by default its task's. The chief can change that, and answers when there is none.</li>
+      </ul>
+    </div>
+    <div class="noun">
+      <h3>Chat</h3>
+      <p>Where an agent works on a task, and where you can talk to it. Agents decide how many chats a task gets.</p>
+      <ul>
+        <li>A chat started for a task carries that task, and so do the chats it starts. An agent can split a new task out of any chat.</li>
+        <li>May have no task (a quick question to the chief).</li>
+        <li>Shows in the tree, with what is running.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How it gets better</h2>
+  <p>The same surfaces carry the learning: what you say, ask and answer anyway is what the agents learn from. Blue is done by the agents, amber by you.</p>
+  <ol class="loop">
+    <li><b>Collect</b>A regular job goes through chats and cards and notes what went well and what didn’t, with how it happened.</li>
+    <li class="p"><b>Decide</b>You go through the findings like any other card: a case, something to talk about, or neither.</li>
+    <li class="p"><b>Make a case</b>Together you make it small: the situation and the one fact that decides it.</li>
+    <li class="p"><b>Change</b>In the improvement chat you agree on a change. The agent applies it, and it stands in the changelog.</li>
+  </ol>
+  <p>Why cases and not rules: a rule made from one “no” is wrong in the next situation, and each fix adds another rule. The idea in full, including testing changes against the cases, is on its own page: <a href="self-learning.html">A self-learning agent that keeps cases, not rules</a>.</p>
+</section>
+
+<section>
+  <h2>What a card contains</h2>
+  <p>A title, one or two lines and buttons: what it is about, what decides it, and what it wants from you. It uses names and words you already know and explains anything new in passing. It gives no more than you need to answer.</p>
+  <p>Richer material sits behind “Open”: photos, comparisons, forms, as a free page the agent builds. What is still unclear, you ask in the small chat under the card.</p>
+</section>
+
+<section>
+  <h2>What is going on, at a glance</h2>
+  <p>Four signs, used wherever chats and tasks are listed. The number is also on the Inbox tab.</p>
+  <div class="cues">
+    <div><span class="cue need">3</span><b>Needs you</b><span>The number of open cards. The only filled, coloured sign.</span></div>
+    <div><span class="cue run">▶</span><b>Being worked on</b><span>An agent is running for it right now.</span></div>
+    <div><span class="cue wait">◷</span><b>Waiting</b><span>For a date, another person, or a machine that is off.</span></div>
+    <div><span class="cue calm">·</span><b>Quiet</b><span>Nothing open and nothing running.</span></div>
+  </div>
+</section>
+
+
+</div>
+</body>
+</html>

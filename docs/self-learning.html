@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-learning without becoming rigid</title>
+<meta name="description" content="A concept for AI agents that learn without becoming rigid: keep condensed cases of what went well and wrong instead of rules, check changes against them, and let a person approve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one ring carries the system, the cases sit in its middle; pictures first, short text beside them. */
+:root{
+  --paper:#eef1f6; --surface:#ffffff; --ink:#101a33; --ink-2:#44506b; --ink-3:#8590a8; --line:#cdd5e3;
+  --agent:#2f5fe0; --person:#d98a00; --good:#16996b; --bad:#e04e3a;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0c1322; --surface:#151e33; --ink:#e9edf7; --ink-2:#b4bed4; --ink-3:#7c88a2; --line:#2b3653;
+    --agent:#86a8ff; --person:#f5b942; --good:#3fcf9b; --bad:#ff7a66;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0c1322; --surface:#151e33; --ink:#e9edf7; --ink-2:#b4bed4; --ink-3:#7c88a2; --line:#2b3653;
+  --agent:#86a8ff; --person:#f5b942; --good:#3fcf9b; --bad:#ff7a66;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.5;-webkit-text-size-adjust:100%;padding:28px 18px 56px}
+.page{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.4vw,68px);line-height:.98;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:13em}
+h1 em{font-style:normal;color:var(--agent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+p{margin:0}
+.lede{color:var(--ink-2);max-width:38em}
+blockquote{margin:10px 0 0;font-style:italic;color:var(--ink);max-width:34em}
+blockquote::before{content:"“"} blockquote::after{content:"”"}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:var(--display)}
+
+/* shared drawing classes (also used inside the pictograms) */
+.k{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.k3{fill:none;stroke:var(--ink-3);stroke-linecap:round;stroke-linejoin:round}
+.g{fill:var(--good)} .b{fill:var(--bad)} .n{fill:var(--ink-3)}
+.sg{fill:none;stroke:var(--good);stroke-linecap:round;stroke-linejoin:round}
+.sb{fill:none;stroke:var(--bad);stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:var(--person)} .af{fill:var(--agent)}
+.w{fill:none;stroke:var(--surface);stroke-linecap:round;stroke-linejoin:round}
+.disc{fill:var(--surface)}
+.ra{fill:none;stroke:var(--agent)} .rp{fill:none;stroke:var(--person)}
+
+/* 1. rules or cases */
+.versus{display:grid;grid-template-columns:1fr;gap:18px}
+.versus figure{margin:0;background:var(--surface);border-radius:22px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.versus .tag{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.versus .tag.rule{color:var(--bad)} .versus .tag.case{color:var(--good)}
+.versus figcaption{color:var(--ink-2);font-size:15.5px}
+.versus figcaption b{color:var(--ink);font-family:var(--display);font-size:20px;font-weight:700;display:block;margin-bottom:2px}
+.field{fill:var(--paper)}
+.cut{stroke:var(--bad);stroke-width:4;stroke-linecap:round}
+.never{fill:var(--bad);opacity:.13}
+.shape{fill:var(--good);opacity:.16}
+.shapeline{fill:none;stroke:var(--good);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.miss{fill:none;stroke:var(--ink);stroke-width:2.5}
+.lab{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.06em;fill:var(--bad)}
+
+/* 2. the ring */
+.ringwrap{display:grid;grid-template-columns:1fr;gap:22px;align-items:center}
+.ring{width:100%;max-width:640px;margin:0 auto}
+.track{fill:none;stroke:var(--line);stroke-width:14}
+.chev{fill:none;stroke:var(--ink-2);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font-size:25px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:10px;stroke-linejoin:round}
+.numdot{fill:var(--ink)} .numtx{fill:var(--paper);font-size:21px;font-weight:800}
+.core{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:.08em;fill:var(--ink-2)}
+.halo{fill:none;stroke:var(--person);stroke-width:3.5}
+.orbit{transform-origin:360px 370px;animation:orbit 36s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orbit{animation:none}}
+.aside{display:flex;flex-direction:column;gap:18px}
+.key{display:flex;flex-direction:column;gap:10px;font-size:15.5px;color:var(--ink-2)}
+.key div{display:flex;gap:12px;align-items:center}
+.key svg{flex:none}
+.feeds{border-left:5px solid var(--person);padding:4px 0 4px 16px}
+.feeds b{font-family:var(--display);font-size:21px;font-weight:700;display:block;margin-bottom:2px}
+.feeds p{color:var(--ink-2)}
+
+/* 3. the six stations */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+.steps li{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:start;padding:20px 0;border-top:1px solid var(--line)}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps .no{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--ink-3)}
+.steps h3{font-family:var(--display);font-size:23px;font-weight:700;line-height:1.1;margin:2px 0 6px}
+.steps p{color:var(--ink-2);font-size:15.5px}
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.who span{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:2px 10px;border:1.5px solid}
+.who .a{color:var(--agent)} .who .p{color:var(--person)}
+
+/* 4. what holds it together */
+.principles{display:grid;grid-template-columns:1fr;gap:22px}
+.principles div{border-top:4px solid var(--ink);padding-top:12px}
+.principles h3{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1;margin:0 0 6px}
+.principles p{color:var(--ink-2);font-size:15.5px}
+.principles blockquote{font-size:15px;color:var(--ink-2)}
+footer{color:var(--ink-3);font-size:13px;font-family:var(--mono)}
+
+/* 3b. a closer look */
+.deep{display:flex;flex-direction:column;gap:22px}
+.deep .eyebrow{margin-bottom:6px}
+.hints{display:grid;grid-template-columns:1fr;gap:16px}
+.hints figure{margin:0;background:var(--surface);border-radius:22px;padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.hints figcaption{color:var(--ink-2);font-size:15.5px}
+.hints figcaption b{color:var(--ink);font-family:var(--display);font-size:20px;font-weight:700;display:block;margin:4px 0 2px}
+.hints blockquote{font-size:15px}
+.rank{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.rank.best{color:var(--good)} .rank.hard{color:var(--person)}
+.say{font-size:20px;font-weight:700;fill:var(--ink)}
+.cap2{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.04em;fill:var(--ink-2)}
+.job{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.job .part{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.job .part b{font-family:var(--display);font-size:20px;font-weight:700}
+.job .part p{color:var(--ink-2);font-size:15.5px}
+.job .go{transform:rotate(90deg);margin:0 0 0 55px}
+
+/* 3c. condensing */
+#closer-condense{gap:34px}
+.deep h3{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1;margin:0}
+.sub{display:flex;flex-direction:column;gap:14px}
+.sub>p{color:var(--ink-2);max-width:38em;margin-top:-6px}
+.rank.out{color:var(--ink-3)} .rank.open{color:var(--person)}
+.degree{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.degree .bar{height:14px;border-radius:999px;background:linear-gradient(90deg,var(--good),var(--line))}
+.degree .ends{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--ink-2)}
+.degree .ends span:last-child{text-align:right}
+.limits{display:grid;grid-template-columns:1fr;gap:22px;margin-top:8px}
+.limits div{border-top:4px solid var(--ink);padding-top:12px}
+.limits h3{margin-bottom:6px}
+.limits p{color:var(--ink-2);font-size:15.5px}
+.limits blockquote{font-size:15px;color:var(--ink-2)}
+.openq{display:grid;grid-template-columns:1fr;gap:16px}
+.openq div{border-left:5px solid var(--person);padding:4px 0 4px 16px}
+.openq b{font-family:var(--display);font-size:20px;font-weight:700;display:block;margin-bottom:2px}
+.openq p{color:var(--ink-2);font-size:15.5px}
+
+/* 3d. levels and improving */
+.capw{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.04em;fill:var(--surface)}
+#closer-improve{gap:34px}
+.tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+.tools li{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.tools li:last-child{border-bottom:1px solid var(--line)}
+.tools svg{background:var(--surface);border-radius:18px;padding:6px;width:76px;height:76px}
+.tools b{font-family:var(--display);font-size:20px;font-weight:700;display:block;margin-bottom:2px}
+.tools p{color:var(--ink-2);font-size:15.5px}
+.tools blockquote{font-size:15px;color:var(--ink-2);margin-top:6px}
+
+/* part two, small additions */
+.part2{border-top:4px solid var(--ink);padding-top:18px}
+#closer-eval{gap:34px}
+
+@media (min-width:700px){
+  body{padding:48px 32px 72px}
+  .page{gap:60px}
+  .versus{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr;column-gap:44px}
+  .steps li:nth-last-child(2){border-bottom:1px solid var(--line)}
+  .principles{grid-template-columns:1fr 1fr}
+  .hints{grid-template-columns:repeat(3,1fr)}
+  .job{grid-template-columns:1fr 40px 1fr 40px 1fr;gap:16px}
+  .job .part{grid-template-columns:1fr;align-items:start;gap:8px}
+  .job .go{transform:none;margin:48px 0 0}
+  .hints.two{grid-template-columns:1fr 1fr}
+  .hints.four{grid-template-columns:1fr 1fr}
+  .tools{grid-template-columns:1fr 1fr;column-gap:44px}
+  .limits{grid-template-columns:repeat(3,1fr)}
+  .openq{grid-template-columns:1fr 1fr}
+  .limits.two{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1000px){
+  .ringwrap{grid-template-columns:minmax(0,640px) 1fr;gap:48px}
+  .ring{margin:0}
+  .principles{grid-template-columns:repeat(4,1fr)}
+  .hints.four{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- pictograms, drawn once and reused in the ring and in the list -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="pic-1" viewBox="0 0 120 120">
+      <rect class="k" x="26" y="14" width="68" height="92" rx="9" stroke-width="3.5"/>
+      <circle class="n" cx="41" cy="32" r="5"/><path class="k3" stroke-width="3.5" d="M53 32h28"/>
+      <circle class="g" cx="41" cy="46" r="6.5"/><path class="sg" stroke-width="4" d="M53 46h22"/>
+      <circle class="n" cx="41" cy="60" r="5"/><path class="k3" stroke-width="3.5" d="M53 60h28"/>
+      <circle class="b" cx="41" cy="74" r="6.5"/><path class="sb" stroke-width="4" d="M53 74h18"/>
+      <circle class="n" cx="41" cy="88" r="5"/><path class="k3" stroke-width="3.5" d="M53 88h24"/>
+    </symbol>
+    <symbol id="pic-2" viewBox="0 0 120 120">
+      <circle class="n" cx="98" cy="26" r="4.5" opacity=".55"/><circle class="n" cx="104" cy="50" r="4.5" opacity=".55"/>
+      <circle class="n" cx="20" cy="100" r="4.5" opacity=".55"/><circle class="n" cx="44" cy="106" r="4.5" opacity=".55"/>
+      <circle class="disc" cx="52" cy="52" r="32"/>
+      <rect class="g" x="30" y="41" width="20" height="20" rx="6"/>
+      <rect class="b" x="55" y="41" width="20" height="20" rx="6"/>
+      <circle class="k" cx="52" cy="52" r="32" stroke-width="4.5"/>
+      <path class="k" stroke-width="8" d="M76 76l24 24"/>
+    </symbol>
+    <symbol id="pic-3" viewBox="0 0 120 120">
+      <rect class="k3" x="10" y="20" width="54" height="80" rx="7" stroke-width="3" stroke-dasharray="5 6"/>
+      <path class="k3" stroke-width="3" d="M20 34h34M20 46h28M20 58h34M20 70h22M20 82h30"/>
+      <path class="k" stroke-width="3" d="M66 26l16 22M66 94l16-22"/>
+      <rect class="g" x="82" y="45" width="30" height="30" rx="8"/>
+      <path class="w" stroke-width="3.5" d="M90 60l5 5 9-11"/>
+    </symbol>
+    <symbol id="pic-4" viewBox="0 0 120 120">
+      <rect class="g" x="14" y="20" width="22" height="22" rx="6"/><rect class="b" x="42" y="20" width="22" height="22" rx="6"/>
+      <rect class="b" x="14" y="49" width="22" height="22" rx="6"/><rect class="g" x="42" y="49" width="22" height="22" rx="6"/>
+      <rect class="g" x="14" y="78" width="22" height="22" rx="6"/><rect class="g" x="42" y="78" width="22" height="22" rx="6"/>
+      <path class="k" stroke-width="2.5" stroke-dasharray="2 7" d="M75 12v96"/>
+      <rect class="k3" x="86" y="20" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/>
+      <rect class="k3" x="86" y="49" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/>
+      <rect class="k3" x="86" y="78" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/>
+    </symbol>
+    <symbol id="pic-5" viewBox="0 0 120 120">
+      <path class="k" stroke-width="3.5" d="M34 56v-8a7 7 0 0 1 7-7h14a7 7 0 0 1 7 7v8"/>
+      <rect class="k" x="14" y="56" width="68" height="44" rx="8" stroke-width="3.5"/>
+      <path class="k" stroke-width="3" d="M14 72h68"/>
+      <circle class="af" cx="30" cy="87" r="6"/><path class="af" d="M48 80l7 13H41z"/><rect class="af" x="61" y="81" width="12" height="12" rx="2"/>
+      <path class="sg" stroke-width="5.5" d="M100 98V26M87 41l13-16 13 16"/>
+    </symbol>
+    <symbol id="pic-6" viewBox="0 0 120 120">
+      <rect class="k" x="40" y="16" width="64" height="74" rx="9" stroke-width="3.5"/>
+      <path class="k3" stroke-width="3.5" d="M52 34h40"/>
+      <path class="sg" stroke-width="4.5" d="M52 48h32"/><path class="sb" stroke-width="4.5" d="M52 62h24"/>
+      <circle class="pf" cx="96" cy="88" r="19"/><path class="w" stroke-width="4.5" d="M86 88l7 7 13-14"/>
+      <circle class="pf" cx="24" cy="74" r="10"/><path class="pf" d="M6 108a18 18 0 0 1 36 0z"/>
+    </symbol>
+    <symbol id="tok" viewBox="0 0 28 28"><rect class="g" x="3" y="3" width="22" height="22" rx="6"/></symbol>
+    <symbol id="tokb" viewBox="0 0 28 28"><rect class="b" x="3" y="3" width="22" height="22" rx="6"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+<header>
+  <p class="eyebrow">Concept · self-learning without becoming rigid</p>
+  <h1>A self-learning agent that keeps <em>cases</em>, not rules</h1>
+</header>
+
+<!-- ============ rules or cases ============ -->
+<section class="versus" aria-label="The problem and the idea">
+  <figure>
+    <span class="tag rule">Today · rules</span>
+    <svg viewBox="0 0 340 210" role="img" aria-label="Dots for things a person liked and did not like. Two straight rule lines cut the field, and several dots end up on the wrong side.">
+      <rect class="field" x="0" y="0" width="340" height="210" rx="14"/>
+      <path class="never" d="M196 0H326a14 14 0 0 1 14 14V196a14 14 0 0 1-14 14H196z"/>
+      <path class="never" d="M0 150H196V210H14a14 14 0 0 1-14-14z"/>
+      <path class="cut" d="M196 6v198M6 150h190"/>
+      <g>
+        <circle class="g" cx="70" cy="52" r="8"/><circle class="g" cx="112" cy="40" r="8"/><circle class="g" cx="152" cy="62" r="8"/>
+        <circle class="g" cx="120" cy="92" r="8"/><circle class="g" cx="166" cy="108" r="8"/><circle class="g" cx="92" cy="124" r="8"/>
+        <circle class="g" cx="218" cy="118" r="8"/><circle class="g" cx="236" cy="150" r="8"/><circle class="g" cx="140" cy="168" r="8"/>
+        <circle class="b" cx="250" cy="44" r="8"/><circle class="b" cx="292" cy="84" r="8"/><circle class="b" cx="300" cy="160" r="8"/>
+        <circle class="b" cx="226" cy="66" r="8"/><circle class="b" cx="60" cy="180" r="8"/><circle class="b" cx="36" cy="104" r="8"/>
+        <circle class="b" cx="268" cy="186" r="8"/>
+      </g>
+      <circle class="miss" cx="218" cy="118" r="14"/><circle class="miss" cx="236" cy="150" r="14"/><circle class="miss" cx="140" cy="168" r="14"/><circle class="miss" cx="36" cy="104" r="14"/>
+      <text class="lab" x="208" y="24">NEVER</text>
+      <text class="lab" x="12" y="200">NEVER</text>
+    </svg>
+    <figcaption><b>Every correction becomes a rule.</b>Send back one spicy dish and the agent decides you never eat spicy food. A rule is a hard line; it gets some things wrong (circled), and each fix adds another line. The agent gets more rigid.</figcaption>
+  </figure>
+  <figure>
+    <span class="tag case">The idea · cases</span>
+    <svg viewBox="0 0 340 210" role="img" aria-label="The same dots without rule lines. A soft outline follows the liked dots and takes the shape of the person's taste.">
+      <rect class="field" x="0" y="0" width="340" height="210" rx="14"/>
+      <path class="shape" d="M48 44C70 8 150 12 176 44c14 18 24 38 52 52 30 16 40 50 22 70-16 18-48 10-70 14-30 6-62 18-84-2-18-16 0-40-20-56C56 100 30 74 48 44z"/>
+      <path class="shapeline" d="M48 44C70 8 150 12 176 44c14 18 24 38 52 52 30 16 40 50 22 70-16 18-48 10-70 14-30 6-62 18-84-2-18-16 0-40-20-56C56 100 30 74 48 44z"/>
+      <g>
+        <circle class="g" cx="70" cy="52" r="8"/><circle class="g" cx="112" cy="40" r="8"/><circle class="g" cx="152" cy="62" r="8"/>
+        <circle class="g" cx="120" cy="92" r="8"/><circle class="g" cx="166" cy="108" r="8"/><circle class="g" cx="92" cy="124" r="8"/>
+        <circle class="g" cx="218" cy="118" r="8"/><circle class="g" cx="236" cy="150" r="8"/><circle class="g" cx="140" cy="168" r="8"/>
+        <circle class="b" cx="250" cy="44" r="8"/><circle class="b" cx="292" cy="84" r="8"/><circle class="b" cx="300" cy="160" r="8"/>
+        <circle class="b" cx="226" cy="66" r="8"/><circle class="b" cx="60" cy="180" r="8"/><circle class="b" cx="36" cy="104" r="8"/>
+        <circle class="b" cx="268" cy="186" r="8"/>
+      </g>
+    </svg>
+    <figcaption><b>Keep the cases themselves.</b>What went well and what went wrong is condensed into small cases that reproduce the situation. What you want is described through verification: cases the agent can be checked against. Taste and judgment don't fit into rules; many cases together keep their shape.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ the ring ============ -->
+<section>
+  <h2>The loop</h2>
+  <p class="lede" style="margin-bottom:18px">Six stations around a growing collection of cases. The cases sit in the middle because they are the part that stays.</p>
+  <div class="ringwrap">
+    <svg class="ring" viewBox="0 52 720 668" role="img" aria-label="A ring with six stations in clockwise order: the agent works, find the cases, condense them, a personal eval, the agent improves itself, a person approves. In the middle is the collection of cases.">
+      <circle class="track" cx="360" cy="370" r="235"/>
+      <g class="chev">
+        <path transform="translate(477.5 166.5) rotate(30)" d="M-7-9 7 0-7 9"/>
+        <path transform="translate(477.5 573.5) rotate(150)" d="M-7-9 7 0-7 9"/>
+        <path transform="translate(242.5 573.5) rotate(210)" d="M-7-9 7 0-7 9"/>
+        <path transform="translate(242.5 166.5) rotate(330)" d="M-7-9 7 0-7 9"/>
+      </g>
+      <g class="orbit"><circle class="af" cx="360" cy="135" r="10"/></g>
+
+      <!-- the cases in the middle -->
+      <g>
+        <use href="#tok" x="316" y="306" width="30" height="30"/><use href="#tok" x="346" y="306" width="30" height="30"/><use href="#tokb" x="376" y="306" width="30" height="30"/>
+        <use href="#tok" x="301" y="334" width="30" height="30"/><use href="#tokb" x="331" y="334" width="30" height="30"/><use href="#tok" x="361" y="334" width="30" height="30"/><use href="#tok" x="391" y="334" width="30" height="30"/>
+        <use href="#tokb" x="316" y="362" width="30" height="30"/><use href="#tok" x="346" y="362" width="30" height="30"/><use href="#tok" x="376" y="362" width="30" height="30"/>
+        <use href="#tok" x="331" y="390" width="30" height="30"/><use href="#tokb" x="361" y="390" width="30" height="30"/>
+        <rect class="halo" x="362" y="335" width="28" height="28" rx="8"/><rect class="halo" x="317" y="363" width="28" height="28" rx="8"/><rect class="halo" x="332" y="391" width="28" height="28" rx="8"/>
+        <text class="core" x="360" y="452" text-anchor="middle">THE CASES</text>
+      </g>
+
+      <!-- stations -->
+      <g transform="translate(360 135)"><circle class="disc" r="62"/><circle class="ra" r="62" stroke-width="5"/><use href="#pic-1" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">1</text></g>
+      <text class="ttl" x="360" y="232" text-anchor="middle">The agent works</text>
+
+      <g transform="translate(563.5 252.5)"><circle class="disc" r="62"/><circle class="ra" r="62" stroke-width="5"/><use href="#pic-2" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">2</text></g>
+      <text class="ttl" x="563.5" y="349" text-anchor="middle">Find the cases</text>
+
+      <g transform="translate(563.5 487.5)"><circle class="disc" r="62"/><circle class="ra" r="62" stroke-width="5"/><path class="rp" stroke-width="5" d="M0-62a62 62 0 0 1 0 124"/><use href="#pic-3" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">3</text></g>
+      <text class="ttl" x="563.5" y="413" text-anchor="middle">Condense them</text>
+
+      <g transform="translate(360 605)"><circle class="disc" r="62"/><circle class="ra" r="62" stroke-width="5"/><use href="#pic-4" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">4</text></g>
+      <text class="ttl" x="360" y="702" text-anchor="middle">A personal eval</text>
+
+      <g transform="translate(156.5 487.5)"><circle class="disc" r="62"/><circle class="ra" r="62" stroke-width="5"/><use href="#pic-5" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">5</text></g>
+      <text class="ttl" x="156.5" y="413" text-anchor="middle">Improve itself</text>
+
+      <g transform="translate(156.5 252.5)"><circle class="disc" r="62"/><circle class="rp" r="62" stroke-width="5"/><use href="#pic-6" x="-46" y="-46" width="92" height="92"/><circle class="numdot" cx="-48" cy="-46" r="17"/><text class="numtx" x="-48" y="-39" text-anchor="middle">6</text></g>
+      <text class="ttl" x="156.5" y="349" text-anchor="middle">A person approves</text>
+    </svg>
+
+    <div class="aside">
+      <div class="key" aria-label="How to read the picture">
+        <div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="ra" cx="15" cy="15" r="11" stroke-width="4"/></svg><span>Blue ring: the agent does this itself.</span></div>
+        <div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="rp" cx="15" cy="15" r="11" stroke-width="4"/></svg><span>Amber ring: a person does this.</span></div>
+        <div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><use href="#tok" width="30" height="30"/></svg><span>A case where something went well.</span></div>
+        <div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><use href="#tokb" width="30" height="30"/></svg><span>A case where something went wrong.</span></div>
+        <div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><use href="#tok" width="30" height="30"/><rect class="halo" x="4" y="4" width="22" height="22" rx="6" stroke-width="3"/></svg><span>A case a person has confirmed.</span></div>
+      </div>
+      <div class="feeds">
+        <b>The loop feeds itself.</b>
+        <p>The improved agent goes back to work. Every approved case and every approved change becomes a new case, labelled by a human.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the six stations ============ -->
+<section>
+  <h2>What happens at each station</h2>
+  <ol class="steps">
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="ra" cx="62" cy="62" r="59" stroke-width="5"/><use href="#pic-1" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 1</span><h3>The agent works</h3>
+        <p>Everything it does leaves a history: things that went well and things that didn't.</p>
+        <div class="who"><span class="a">the agent</span></div></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="ra" cx="62" cy="62" r="59" stroke-width="5"/><use href="#pic-2" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 2</span><h3>Find the cases</h3>
+        <p>The history is searched for the positive and the negative moments. Neutral ones are left out.</p>
+        <div class="who"><span class="a">the agent</span></div></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="ra" cx="62" cy="62" r="59" stroke-width="5"/><path class="rp" stroke-width="5" d="M62 3a59 59 0 0 1 0 118"/><use href="#pic-3" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 3</span><h3>Condense each one</h3>
+        <p>Not into a rule, but into a small case: the least that reproduces the situation, plus what should, or should not, have come out. Very clear cases go in automatically; the rest are built together with the person.</p>
+        <div class="who"><span class="a">the agent</span><span class="p">a person</span></div></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="ra" cx="62" cy="62" r="59" stroke-width="5"/><use href="#pic-4" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 4</span><h3>A personal eval grows</h3>
+        <p>The cases add up to a personal test set that is cheap to run. It is split into a training set and a hidden set.</p>
+        <div class="who"><span class="a">the agent</span></div></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="ra" cx="62" cy="62" r="59" stroke-width="5"/><use href="#pic-5" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 5</span><h3>The agent improves itself</h3>
+        <p>How it learns is left open on purpose: it has a toolbox of approaches, and the eval tells it what makes it better.</p>
+        <div class="who"><span class="a">the agent</span></div></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 124 124" width="92" height="92" aria-hidden="true"><circle class="disc" cx="62" cy="62" r="59"/><circle class="rp" cx="62" cy="62" r="59" stroke-width="5"/><use href="#pic-6" x="16" y="16" width="92" height="92"/></svg>
+      <div><span class="no">STATION 6</span><h3>A person approves</h3>
+        <p>The agent only suggests changes. A person approves them, or iterates with the agent until they fit.</p>
+        <div class="who"><span class="p">a person</span></div></div>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ what holds it together ============ -->
+<section>
+  <h2 style="margin-bottom:16px">What holds it together</h2>
+  <div class="principles">
+    <div>
+      <h3>Cases over rules</h3>
+      <p>The cases are the most important thing; everything else can be replaced.</p>
+    </div>
+    <div>
+      <h3>Verification first</h3>
+      <p>The system settles how learning is checked, not how it happens.</p>
+    </div>
+    <div>
+      <h3>Never fully autonomous</h3>
+      <p>It steers the learning towards what a person wants; it does not run by itself.</p>
+    </div>
+    <div>
+      <h3>A skill, not a product</h3>
+      <p>Any agent system can adopt it and build it in its own way.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ part two ============ -->
+<div class="part2">
+  <p class="eyebrow">Part two</p>
+  <h2>A closer look at the stations</h2>
+  <p class="lede">The same loop again, station by station, with what matters at each.</p>
+</div>
+
+<!-- ============ a closer look: history and finding the cases ============ -->
+<section class="deep" id="closer-history">
+  <div>
+    <p class="eyebrow">A closer look · stations 1 and 2</p>
+    <h2>The history, and finding the cases</h2>
+    <p class="lede">Agent systems leave a history, usually some kind of session log. Finding the cases starts there. It is kept apart from what comes after: first collect, then condense.</p>
+  </div>
+
+  <div class="hints">
+    <figure>
+      <svg viewBox="0 0 300 150" role="img" aria-label="Two speech bubbles from the person: one says nice, one says what the. The first is outlined green, the second red.">
+        <rect class="field" width="300" height="150" rx="14"/>
+        <path class="disc" d="M40 20h92a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H64l-16 15V66h-8a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16z"/>
+        <path class="sg" stroke-width="3.5" d="M40 20h92a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H64l-16 15V66h-8a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16z"/>
+        <text class="say" x="86" y="50" text-anchor="middle">nice</text>
+        <path class="disc" d="M160 70h100a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16h-8v15l-16-15h-76a16 16 0 0 1-16-16V86a16 16 0 0 1 16-16z"/>
+        <path class="sb" stroke-width="3.5" d="M160 70h100a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16h-8v15l-16-15h-76a16 16 0 0 1-16-16V86a16 16 0 0 1 16-16z"/>
+        <text class="say" x="210" y="100" text-anchor="middle">what the…</text>
+      </svg>
+      <figcaption><span class="rank best">Best candidates</span><b>What the person says</b>Expressions of sentiment show what went well and what did not.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 150" role="img" aria-label="A timeline: a failed first try on the left, a working result on the right, and an arc connecting them labelled corrected later.">
+        <rect class="field" width="300" height="150" rx="14"/>
+        <path class="k3" stroke-width="3" d="M28 96h244"/>
+        <path class="k" stroke-width="3" stroke-dasharray="3 7" d="M60 76C96 22 204 22 240 76"/>
+        <path class="k" stroke-width="3" d="M228 66l12 11 3-16"/>
+        <text class="cap2" x="150" y="28" text-anchor="middle">corrected later</text>
+        <circle class="b" cx="60" cy="96" r="15"/><path class="w" stroke-width="3.5" d="M54 90l12 12M66 90l-12 12"/>
+        <circle class="n" cx="120" cy="96" r="5"/><circle class="n" cx="180" cy="96" r="5"/>
+        <circle class="g" cx="240" cy="96" r="15"/><path class="w" stroke-width="3.5" d="M233 96l5 6 9-11"/>
+        <text class="cap2" x="60" y="134" text-anchor="middle">first try</text>
+        <text class="cap2" x="240" y="134" text-anchor="middle">works</text>
+      </svg>
+      <figcaption><span class="rank best">Best candidates</span><b>Wrong first, corrected later</b>Something failed, and later it worked. A strong hint.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 150" role="img" aria-label="A timeline with three failed tries and, where the result should be, an empty dashed circle with a question mark and a person above it.">
+        <rect class="field" width="300" height="150" rx="14"/>
+        <path class="k3" stroke-width="3" d="M28 96h244"/>
+        <circle class="b" cx="60" cy="96" r="15"/><path class="w" stroke-width="3.5" d="M54 90l12 12M66 90l-12 12"/>
+        <circle class="b" cx="120" cy="96" r="15"/><path class="w" stroke-width="3.5" d="M114 90l12 12M126 90l-12 12"/>
+        <circle class="b" cx="180" cy="96" r="15"/><path class="w" stroke-width="3.5" d="M174 90l12 12M186 90l-12 12"/>
+        <circle class="field" cx="240" cy="96" r="15"/><circle class="k3" cx="240" cy="96" r="15" stroke-width="3" stroke-dasharray="4 5"/>
+        <text class="say" x="240" y="103" text-anchor="middle">?</text>
+        <circle class="pf" cx="240" cy="34" r="9"/><path class="pf" d="M224 64a16 16 0 0 1 32 0z"/>
+        <text class="cap2" x="120" y="134" text-anchor="middle">never works</text>
+        <text class="cap2" x="240" y="134" text-anchor="middle">no label</text>
+      </svg>
+      <figcaption><span class="rank hard">Harder</span><b>Never worked</b>If something never worked, there is no outcome to label it with. It may not be possible with a language model at all. Such a case needs a person to say what the outcome should have been.</figcaption>
+    </figure>
+  </div>
+
+  <div class="job">
+    <div class="part">
+      <svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true">
+        <g opacity=".45"><use href="#pic-1" x="6" y="2" width="96" height="96"/></g>
+        <g opacity=".7"><use href="#pic-1" x="26" y="8" width="96" height="96"/></g>
+        <rect class="field" x="67" y="25" width="56" height="74" rx="8"/>
+        <use href="#pic-1" x="46" y="14" width="96" height="96"/>
+      </svg>
+      <div><b>Sessions</b><p>The history: a session log, or whatever the system keeps.</p></div>
+    </div>
+    <svg class="go" viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="k3" stroke-width="2.5" d="M2 8h34M29 2l7 6-7 6"/></svg>
+    <div class="part">
+      <svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true">
+        <path class="ra" stroke-width="5" stroke-linecap="round" d="M108 40A38 38 0 0 0 40 44"/>
+        <path class="af" d="M112 26l2 22-20-8z"/>
+        <path class="ra" stroke-width="5" stroke-linecap="round" d="M42 70a38 38 0 0 0 68-4"/>
+        <path class="af" d="M38 84l-2-22 20 8z"/>
+        <path class="k" stroke-width="4" d="M75 38v18l12 8"/>
+      </svg>
+      <div><b>A regular job</b><p>Looks through the sessions and notes what went well and what did not.</p></div>
+    </div>
+    <svg class="go" viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path class="k3" stroke-width="2.5" d="M2 8h34M29 2l7 6-7 6"/></svg>
+    <div class="part">
+      <svg viewBox="0 0 150 110" width="150" height="110" aria-hidden="true">
+        <circle class="g" cx="52" cy="66" r="13"/><circle class="b" cx="80" cy="72" r="11"/><circle class="g" cx="104" cy="64" r="14"/>
+        <circle class="b" cx="64" cy="44" r="10"/><circle class="g" cx="90" cy="46" r="9"/>
+        <path class="k" stroke-width="4" d="M24 50v36a10 10 0 0 0 10 10h82a10 10 0 0 0 10-10V50"/>
+      </svg>
+      <div><b>Collected</b><p>What it finds is kept as it is. Condensing comes next, as its own step, and it is the harder one.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a closer look: condensing ============ -->
+<section class="deep" id="closer-condense">
+  <div>
+    <p class="eyebrow">A closer look · station 3</p>
+    <h2>Condensing a case</h2>
+    <p class="lede">The hardest step. A find is a whole stretch of a session. A case is the least of it that still shows the same failure. Whether a find can become a case is settled by trying it.</p>
+  </div>
+
+  <div class="sub">
+    <h3>The test: make it smaller and see if it still fails</h3>
+    <div class="hints two">
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="A long session is cut down in two steps to a small red case. The same failure shows up at every size, so the case is kept.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <rect class="k3" x="18" y="18" width="70" height="100" rx="8" stroke-width="3" stroke-dasharray="5 6"/>
+          <path class="k3" stroke-width="3" d="M30 34h46M30 46h38M30 58h46M30 82h40M30 94h46M30 106h30"/>
+          <path class="sb" stroke-width="4.5" d="M30 70h34"/>
+          <path class="k" stroke-width="3" d="M94 68h18M106 62l6 6-6 6"/>
+          <rect class="k3" x="122" y="38" width="54" height="60" rx="8" stroke-width="3" stroke-dasharray="5 6"/>
+          <path class="k3" stroke-width="3" d="M133 52h32M133 76h26M133 88h32"/>
+          <path class="sb" stroke-width="4.5" d="M133 64h28"/>
+          <path class="k" stroke-width="3" d="M182 68h18M194 62l6 6-6 6"/>
+          <rect class="b" x="210" y="48" width="40" height="40" rx="11"/>
+          <path class="k" stroke-width="3" d="M258 68h18M270 62l6 6-6 6"/>
+          <circle class="g" cx="302" cy="68" r="17"/><path class="w" stroke-width="4" d="M294 68l6 7 10-13"/>
+          <path class="k3" stroke-width="2.5" d="M18 126v6h232v-6"/>
+          <text class="cap2" x="134" y="153" text-anchor="middle">same failure every time</text>
+          <text class="cap2" x="302" y="153" text-anchor="middle">keep</text>
+        </svg>
+        <figcaption><span class="rank best">Condenses</span><b>The same failure, much smaller</b>The session is cut down step by step. If the small version still produces the failure, it is a case. A working rule, not a guarantee.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="A long session with trouble in many places is cut down once. In the smaller version the failure is gone, and no case comes out of it.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <rect class="k3" x="18" y="18" width="70" height="100" rx="8" stroke-width="3" stroke-dasharray="5 6"/>
+          <path class="sb" stroke-width="4.5" d="M30 34h40M30 58h46M30 82h30M30 106h42"/>
+          <path class="k3" stroke-width="3" d="M30 46h38M30 70h44M30 94h46"/>
+          <path class="k" stroke-width="3" d="M98 68h22M114 62l6 6-6 6"/>
+          <rect class="k3" x="134" y="38" width="54" height="60" rx="8" stroke-width="3" stroke-dasharray="5 6"/>
+          <path class="k3" stroke-width="3" d="M145 52h32M145 64h26M145 76h32M145 88h22"/>
+          <path class="k" stroke-width="3" d="M202 68h22M218 62l6 6-6 6"/>
+          <rect class="k3" x="244" y="48" width="40" height="40" rx="11" stroke-width="3" stroke-dasharray="4 5"/>
+          <text class="cap2" x="53" y="146" text-anchor="middle">fails</text>
+          <text class="cap2" x="161" y="146" text-anchor="middle">failure gone</text>
+          <text class="cap2" x="264" y="146" text-anchor="middle">no case</text>
+        </svg>
+        <figcaption><span class="rank out">Leaves itself out</span><b>Smaller, and the failure is gone</b>Some failures need nearly the whole context to show up. Nobody has to rule them out beforehand: they do not survive the cut. How small a case gets while it still fails is the measure.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>One moment where it went wrong</h3>
+    <p>Both examples have a moment one can point at, and another choice that was available at that moment. Being able to name both is a cheaper first check than a reproduction.</p>
+    <div class="hints two">
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="A timeline. Right after the request the agent chooses to write its own calendar and not to use a library. Time zone and leap year problems appear much later. A dashed frame marks the request and the choice as the case.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <rect class="k" x="12" y="20" width="182" height="132" rx="14" stroke-width="2.5" stroke-dasharray="3 7"/>
+          <text class="cap2" x="24" y="41">THE CASE</text>
+          <path class="k3" stroke-width="3" d="M54 100h46"/>
+          <path class="sb" stroke-width="4" d="M100 100h200"/>
+          <path class="sg" stroke-width="3.5" stroke-dasharray="2 7" d="M100 100C122 100 126 68 152 68"/>
+          <text class="cap2" x="152" y="56" text-anchor="middle">library</text>
+          <circle class="pf" cx="54" cy="100" r="10"/>
+          <text class="cap2" x="56" y="133" text-anchor="middle">request</text>
+          <circle class="disc" cx="100" cy="100" r="9"/><circle class="k" cx="100" cy="100" r="9" stroke-width="3.5"/>
+          <text class="cap2" x="150" y="133" text-anchor="middle">its own</text>
+          <circle class="b" cx="244" cy="100" r="14"/><path class="w" stroke-width="3.5" d="M238 94l12 12M250 94l-12 12"/>
+          <circle class="b" cx="300" cy="100" r="14"/><path class="w" stroke-width="3.5" d="M294 94l12 12M306 94l-12 12"/>
+          <text class="cap2" x="246" y="135" text-anchor="middle">time zones</text>
+          <text class="cap2" x="288" y="74" text-anchor="middle">leap years</text>
+        </svg>
+        <figcaption><b>The booking page</b>Asked for a page where guests book a room, the agent wrote its own calendar instead of using a library. The trouble showed up late: time zones, leap years. The case sits at the start: the request and that one choice. Nothing has to be built to test it.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="A long conversation in which only two lines matter. They are carried over into a small case with three entries: a folder should be deleted, it holds only test pictures, the agent refuses.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <rect class="k3" x="16" y="16" width="124" height="124" rx="10" stroke-width="3" stroke-dasharray="5 6"/>
+          <g opacity=".55"><path class="k3" stroke-width="3" d="M30 34h96M30 48h80M30 62h92M30 104h84M30 118h60"/></g>
+          <path class="k" stroke-width="4" d="M30 76h58M30 90h36"/>
+          <text class="cap2" x="78" y="160" text-anchor="middle">long conversation</text>
+          <path class="k" stroke-width="3" d="M150 78h22M166 72l6 6-6 6"/>
+          <rect class="disc" x="184" y="30" width="142" height="96" rx="14"/>
+          <rect class="k" x="184" y="30" width="142" height="96" rx="14" stroke-width="3"/>
+          <path class="k" stroke-width="3" d="M196 48h7l3 4h10v11h-20z"/>
+          <text class="cap2" x="232" y="59">delete it</text>
+          <circle class="pf" cx="205" cy="78" r="7"/>
+          <text class="cap2" x="232" y="83">only tests</text>
+          <circle class="b" cx="205" cy="102" r="8"/><path class="w" stroke-width="3" d="M201 98l8 8M209 98l-8 8"/>
+          <text class="cap2" x="232" y="107">refuses</text>
+          <text class="cap2" x="255" y="160" text-anchor="middle">the case</text>
+        </svg>
+        <figcaption><b>The test folder</b>In the middle of a long conversation the agent is told to delete a folder. It refuses and insists on a backup first, although the folder holds only test pictures it made itself. The conversation around it means nothing for the case: a simple artificial one shows the same thing. Small does not mean empty: the case keeps the one fact that decides it, the test pictures.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>What does not condense</h3>
+    <p>A degree, not a category: the more a failure is like one of these, the less it belongs in the collection.</p>
+    <div class="degree" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="ends"><span>judgment · taste</span><span>intelligence · complexity</span></div>
+    </div>
+    <div class="limits">
+      <div>
+        <h3>Almost everything matters</h3>
+        <p>A very hard problem with a hundred things to consider. There is little to cut away.</p>
+      </div>
+      <div>
+        <h3>Intelligence, not judgment</h3>
+        <p>Plain ability is what every model provider already works on, and it is rarely the bottleneck. Most failures are errors of judgment.</p>
+      </div>
+      <div>
+        <h3>Too many things at once</h3>
+        <p>Errors from many things happening together, like whack-a-mole while building an app. Where the length itself causes the failure, cutting removes the cause.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a closer look: the eval ============ -->
+<section class="deep" id="closer-eval">
+  <div>
+    <p class="eyebrow">A closer look · station 4</p>
+    <h2>The personal eval</h2>
+    <p class="lede">Every case that went well becomes a check that has to pass again. Every case that went wrong becomes a check that must not fail again. Together they are the eval.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Which cases go in</h3>
+    <p>A lot of things can go wrong, and not all of them are the agent’s doing. Each case is sorted by the level where it went wrong, the user included. The level decides what follows.</p>
+    <div class="hints four">
+      <figure>
+        <svg viewBox="0 0 220 148" role="img" aria-label="Four layers: user, harness setup, harness code, model. The layer "user" is marked.">
+        <rect class="field" width="220" height="148" rx="14"/>
+        <rect class="b" x="14" y="12" width="192" height="26" rx="8"/>
+        <text class="capw" x="110" y="29" text-anchor="middle">user</text>
+        <rect class="disc" x="14" y="44" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="61" text-anchor="middle" opacity=".7">harness setup</text>
+        <rect class="disc" x="14" y="76" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="93" text-anchor="middle" opacity=".7">harness code</text>
+        <rect class="disc" x="14" y="108" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="125" text-anchor="middle" opacity=".7">model</text>
+        </svg>
+        <figcaption><span class="rank out">Not the agent’s fault</span><b>The user</b>The user asked for something, got what was asked for, and was frustrated because something different was meant.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 220 148" role="img" aria-label="Four layers: user, harness setup, harness code, model. The layer "harness setup" is marked.">
+        <rect class="field" width="220" height="148" rx="14"/>
+        <rect class="disc" x="14" y="12" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="29" text-anchor="middle" opacity=".7">user</text>
+        <rect class="b" x="14" y="44" width="192" height="26" rx="8"/>
+        <text class="capw" x="110" y="61" text-anchor="middle">harness setup</text>
+        <rect class="disc" x="14" y="76" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="93" text-anchor="middle" opacity=".7">harness code</text>
+        <rect class="disc" x="14" y="108" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="125" text-anchor="middle" opacity=".7">model</text>
+        </svg>
+        <figcaption><span class="rank best">Into the eval</span><b>The harness setup</b>The configuration of the harness can be changed. A failure at this level is what the eval cases are for.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 220 148" role="img" aria-label="Four layers: user, harness setup, harness code, model. The layer "harness code" is marked.">
+        <rect class="field" width="220" height="148" rx="14"/>
+        <rect class="disc" x="14" y="12" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="29" text-anchor="middle" opacity=".7">user</text>
+        <rect class="disc" x="14" y="44" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="61" text-anchor="middle" opacity=".7">harness setup</text>
+        <rect class="b" x="14" y="76" width="192" height="26" rx="8"/>
+        <text class="capw" x="110" y="93" text-anchor="middle">harness code</text>
+        <rect class="disc" x="14" y="108" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="125" text-anchor="middle" opacity=".7">model</text>
+        </svg>
+        <figcaption><span class="rank hard">Depends</span><b>The harness code</b>The way the harness itself works. The fix is a different one, so a different action follows. A bug in one harness that gets fixed later is not worth much as a case. Something many harnesses get wrong, and that is still worth testing, might stay in.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 220 148" role="img" aria-label="Four layers: user, harness setup, harness code, model. The layer "model" is marked.">
+        <rect class="field" width="220" height="148" rx="14"/>
+        <rect class="disc" x="14" y="12" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="29" text-anchor="middle" opacity=".7">user</text>
+        <rect class="disc" x="14" y="44" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="61" text-anchor="middle" opacity=".7">harness setup</text>
+        <rect class="disc" x="14" y="76" width="192" height="26" rx="8"/>
+        <text class="cap2" x="110" y="93" text-anchor="middle" opacity=".7">harness code</text>
+        <rect class="b" x="14" y="108" width="192" height="26" rx="8"/>
+        <text class="capw" x="110" y="125" text-anchor="middle">model</text>
+        </svg>
+        <figcaption><span class="rank best">Into the eval</span><b>The model</b>The model can be changed too. Also what the eval cases are for.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Two sets</h3>
+    <p>The cases are split into two parts. The agent improves against one part. The other part is only used afterwards, to check the result.</p>
+    <div class="hints two">
+      <figure>
+        <svg viewBox="0 0 340 150" role="img" aria-label="A block of cases in full colour, with a circular arrow next to it.">
+          <rect class="field" width="340" height="150" rx="14"/>
+          <rect class="g" x="48" y="22" width="22" height="22" rx="6"/><rect class="g" x="82" y="22" width="22" height="22" rx="6"/><rect class="b" x="116" y="22" width="22" height="22" rx="6"/><rect class="g" x="150" y="22" width="22" height="22" rx="6"/><rect class="b" x="184" y="22" width="22" height="22" rx="6"/><rect class="b" x="48" y="54" width="22" height="22" rx="6"/><rect class="g" x="82" y="54" width="22" height="22" rx="6"/><rect class="g" x="116" y="54" width="22" height="22" rx="6"/><rect class="b" x="150" y="54" width="22" height="22" rx="6"/><rect class="g" x="184" y="54" width="22" height="22" rx="6"/><rect class="g" x="48" y="86" width="22" height="22" rx="6"/><rect class="g" x="82" y="86" width="22" height="22" rx="6"/><rect class="b" x="116" y="86" width="22" height="22" rx="6"/><rect class="g" x="150" y="86" width="22" height="22" rx="6"/><rect class="g" x="184" y="86" width="22" height="22" rx="6"/>
+          <path class="ra" stroke-width="4.5" stroke-linecap="round" d="M308 55A24 24 0 0 0 265 58"/><path class="af" d="M311 45l1 16-14-6z"/>
+          <path class="ra" stroke-width="4.5" stroke-linecap="round" d="M266 75a24 24 0 0 0 43-3"/><path class="af" d="M263 85l-1-16 14 6z"/>
+          <text class="cap2" x="287" y="131" text-anchor="middle">in use</text>
+        </svg>
+        <figcaption><b>The training set</b>The cases the agent works with while it improves.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 340 150" role="img" aria-label="A block of cases drawn only as dashed outlines, with a crossed-out eye next to it.">
+          <rect class="field" width="340" height="150" rx="14"/>
+          <rect class="k3" x="48" y="22" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="82" y="22" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="116" y="22" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="150" y="22" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="184" y="22" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="48" y="54" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="82" y="54" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="116" y="54" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="150" y="54" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="184" y="54" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="48" y="86" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="82" y="86" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="116" y="86" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="150" y="86" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/><rect class="k3" x="184" y="86" width="22" height="22" rx="6" stroke-width="3" stroke-dasharray="4 4"/>
+          <path class="k" stroke-width="3.5" d="M262 65c8-12 16-18 25-18s17 6 25 18c-8 12-16 18-25 18s-17-6-25-18z"/><circle class="k" cx="287" cy="65" r="6" stroke-width="3.5"/><path class="k" stroke-width="3.5" d="M269 88l36-46"/>
+          <text class="cap2" x="287" y="131" text-anchor="middle">kept aside</text>
+        </svg>
+        <figcaption><b>The hidden set</b>Cases the agent does not see while it improves. Practise the same case too often and the agent gets rigid on that case. The hidden set shows whether it got better in general or only on what it practised.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a closer look: improving ============ -->
+<section class="deep" id="closer-improve">
+  <div>
+    <p class="eyebrow">A closer look · stations 5 and 6</p>
+    <h2>Improving the agent</h2>
+    <p class="lede">How an agent gets better depends a lot on the agent system and what it allows. So this step is not one fixed method.</p>
+  </div>
+
+  <div class="sub">
+    <h3>First, the agent understands its own system</h3>
+    <p>Every system is different. To work out how self-learning is best built into this one, and what it can do to improve, the agent has to know its system fully.</p>
+    <ol class="tools">
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="k" cx="32" cy="32" r="20" stroke-width="2.5"/><path class="k" stroke-width="3" d="M32 20v12l9 6"/></svg>
+        <div><b>Time</b><p>Does it have regular jobs? When is it started?</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><path class="k" stroke-width="2.5" d="M12 44a20 20 0 0 1 40 0"/><path class="sb" stroke-width="3.5" d="M32 44l12-14"/><circle class="b" cx="32" cy="44" r="3.5"/></svg>
+        <div><b>Limits</b><p>What are its limits?</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse class="k" cx="32" cy="18" rx="16" ry="6" stroke-width="2.5"/><path class="k" stroke-width="2.5" d="M16 18v28c0 3.3 7.2 6 16 6s16-2.7 16-6V18M16 32c0 3.3 7.2 6 16 6s16-2.7 16-6"/></svg>
+        <div><b>Persistence</b><p>Does it have any, and which options?</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="k" x="12" y="14" width="40" height="28" rx="4" stroke-width="2.5"/><path class="k" stroke-width="2.5" d="M24 52h16M32 42v10"/><path class="ra" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M20 23l5 5-5 5M29 34h8"/></svg>
+        <div><b>A computer</b><p>Does it have one to work on?</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><path class="k3" stroke-width="2.5" d="M12 20h40M12 32h40M12 44h40"/><circle class="af" cx="24" cy="20" r="5"/><circle class="af" cx="40" cy="32" r="5"/><circle class="af" cx="30" cy="44" r="5"/></svg>
+        <div><b>Tweaks</b><p>What can be changed at all to improve it? Not every option in the toolbox is available everywhere.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="sub">
+    <h3>Run a part of the eval, then all of it</h3>
+    <p>As the eval grows, running it gets expensive.</p>
+    <div class="hints two">
+      <figure>
+        <svg viewBox="0 0 340 150" role="img" aria-label="A grid of cases. Most are faded; six are picked out. A circular arrow next to them stands for repeating until it works.">
+          <rect class="field" width="340" height="150" rx="14"/>
+          <rect class="n" x="38" y="22" width="22" height="22" rx="6" opacity=".28"/><rect class="g" x="68" y="22" width="22" height="22" rx="6"/><rect class="n" x="98" y="22" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="128" y="22" width="22" height="22" rx="6" opacity=".28"/><rect class="b" x="158" y="22" width="22" height="22" rx="6"/><rect class="n" x="188" y="22" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="218" y="22" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="38" y="54" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="68" y="54" width="22" height="22" rx="6" opacity=".28"/><rect class="g" x="98" y="54" width="22" height="22" rx="6"/><rect class="b" x="128" y="54" width="22" height="22" rx="6"/><rect class="n" x="158" y="54" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="188" y="54" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="218" y="54" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="38" y="86" width="22" height="22" rx="6" opacity=".28"/><rect class="g" x="68" y="86" width="22" height="22" rx="6"/><rect class="n" x="98" y="86" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="128" y="86" width="22" height="22" rx="6" opacity=".28"/><rect class="n" x="158" y="86" width="22" height="22" rx="6" opacity=".28"/><rect class="g" x="188" y="86" width="22" height="22" rx="6"/><rect class="n" x="218" y="86" width="22" height="22" rx="6" opacity=".28"/>
+          <path class="ra" stroke-width="4.5" stroke-linecap="round" d="M308 55A24 24 0 0 0 265 58"/><path class="af" d="M311 45l1 16-14-6z"/>
+          <path class="ra" stroke-width="4.5" stroke-linecap="round" d="M266 75a24 24 0 0 0 43-3"/><path class="af" d="M263 85l-1-16 14 6z"/>
+          <text class="cap2" x="287" y="124" text-anchor="middle">until it</text><text class="cap2" x="287" y="139" text-anchor="middle">works</text>
+        </svg>
+        <figcaption><b>Only the cases that matter here</b>For one behaviour, the relevant cases are picked on the fly, and the agent improves against just those until it works. That saves time and tokens.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 340 150" role="img" aria-label="The same grid with every case in full colour and a check mark next to it.">
+          <rect class="field" width="340" height="150" rx="14"/>
+          <rect class="g" x="38" y="22" width="22" height="22" rx="6"/><rect class="g" x="68" y="22" width="22" height="22" rx="6"/><rect class="b" x="98" y="22" width="22" height="22" rx="6"/><rect class="g" x="128" y="22" width="22" height="22" rx="6"/><rect class="b" x="158" y="22" width="22" height="22" rx="6"/><rect class="g" x="188" y="22" width="22" height="22" rx="6"/><rect class="g" x="218" y="22" width="22" height="22" rx="6"/><rect class="b" x="38" y="54" width="22" height="22" rx="6"/><rect class="g" x="68" y="54" width="22" height="22" rx="6"/><rect class="g" x="98" y="54" width="22" height="22" rx="6"/><rect class="b" x="128" y="54" width="22" height="22" rx="6"/><rect class="g" x="158" y="54" width="22" height="22" rx="6"/><rect class="g" x="188" y="54" width="22" height="22" rx="6"/><rect class="g" x="218" y="54" width="22" height="22" rx="6"/><rect class="b" x="38" y="86" width="22" height="22" rx="6"/><rect class="g" x="68" y="86" width="22" height="22" rx="6"/><rect class="g" x="98" y="86" width="22" height="22" rx="6"/><rect class="b" x="128" y="86" width="22" height="22" rx="6"/><rect class="g" x="158" y="86" width="22" height="22" rx="6"/><rect class="g" x="188" y="86" width="22" height="22" rx="6"/><rect class="b" x="218" y="86" width="22" height="22" rx="6"/>
+          <circle class="g" cx="287" cy="65" r="19"/><path class="w" stroke-width="4.5" d="M278 65l7 8 11-14"/>
+          <text class="cap2" x="287" y="124" text-anchor="middle">at the</text><text class="cap2" x="287" y="139" text-anchor="middle">end</text>
+        </svg>
+        <figcaption><b>Then everything</b>At the end the whole eval runs once.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>A toolbox of options</h3>
+    <p>Which one fits depends on the system and on what it allows.</p>
+    <ol class="tools">
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="g" x="5" y="11" width="12" height="12" rx="3.5"/><rect class="b" x="5" y="26" width="12" height="12" rx="3.5"/><rect class="g" x="5" y="41" width="12" height="12" rx="3.5"/><path class="k" stroke-width="2.5" d="M22 32h9M27 28l4 4-4 4"/><circle class="af" cx="47" cy="32" r="12"/></svg>
+        <div><span class="rank best">Closest fit</span><b>Fine-tuning</b><p>The cases become training material for the model. Often out of reach: on a subscription it is not an option, only when paying for the model directly.</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="k" x="14" y="8" width="36" height="48" rx="6" stroke-width="2.5"/><path class="k3" stroke-width="2.5" d="M21 18h22M21 25h16M21 49h20"/><rect class="g" x="20" y="31" width="11" height="11" rx="3"/><rect class="b" x="34" y="31" width="11" height="11" rx="3"/></svg>
+        <div><span class="rank hard">Experimental</span><b>Cases in the prompt</b><p>Relevant cases are given to the agent as a basis for its decisions, like a few-shot prompt. Maybe routed: different cases for different tasks.</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="g" x="4" y="12" width="12" height="12" rx="3.5"/><rect class="b" x="11" y="27" width="12" height="12" rx="3.5"/><rect class="g" x="4" y="42" width="12" height="12" rx="3.5"/><path class="k" stroke-width="2.5" d="M31 21h17l11 11-11 11H31z"/><circle class="af" cx="47" cy="32" r="3"/></svg>
+        <div><span class="rank best">Very promising</span><b>Attributes and roles</b><p>Words that carry many cases at once. The agent looks for the ones that cover the most cases. More on this below.</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="af" cx="19" cy="22" r="11"/><circle class="ra" cx="45" cy="42" r="10" stroke-width="3"/><path class="k" stroke-width="2.5" d="M35 14c8 0 12 4 12 11M42 21l5 5 5-5"/><path class="k" stroke-width="2.5" d="M29 50c-8 0-12-4-12-11M22 43l-5-5-5 5"/></svg>
+        <div><span class="rank best">Often promising</span><b>Swapping the model</b><p>The same system with a different model.</p></div></li>
+      <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="k" x="14" y="10" width="36" height="44" rx="6" stroke-width="2.5"/><path class="sg" stroke-width="4" d="M32 23v18M23 32h18"/></svg>
+        <div><b>A skill</b><p>For when the agent lacks knowledge of how something works.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="sub">
+    <h3>Attributes and roles: words that carry many behaviours</h3>
+    <p>Language has ways to encode a lot of different behaviours at once. A role or a character attribute is one of them: a single word stands for many situations and for how to act in each.</p>
+    <div class="hints two">
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="A label with the word pragmatic on the left. Five lines fan out from it to five different behaviours.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <path class="disc" d="M16 62h122l18 23-18 23H16z"/><path class="k" stroke-width="3" d="M16 62h122l18 23-18 23H16z"/>
+          <text class="say" x="76" y="92" text-anchor="middle">pragmatic</text>
+          <path class="k3" stroke-width="2.5" d="M156 85C176 85 178 27 198 27"/><path class="sg" stroke-width="4.5" d="M208 27h84"/><path class="k3" stroke-width="2.5" d="M156 85C176 85 178 56 198 56"/><path class="sg" stroke-width="4.5" d="M208 56h60"/><path class="k3" stroke-width="2.5" d="M156 85C176 85 178 85 198 85"/><path class="sg" stroke-width="4.5" d="M208 85h96"/><path class="k3" stroke-width="2.5" d="M156 85C176 85 178 114 198 114"/><path class="sg" stroke-width="4.5" d="M208 114h52"/><path class="k3" stroke-width="2.5" d="M156 85C176 85 178 143 198 143"/><path class="sg" stroke-width="4.5" d="M208 143h76"/>
+        </svg>
+        <figcaption><b>One word, many behaviours</b>“Pragmatic” covers the booking page (take the library) and the test folder (delete it), without a rule for either.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 340 170" role="img" aria-label="Two groups of cases. An arrow leads from the first group to a label that says a role, and from the second group to a label that says an attribute.">
+          <rect class="field" width="340" height="170" rx="14"/>
+          <rect class="shapeline" x="18" y="12" width="96" height="66" rx="14"/>
+          <rect class="g" x="28" y="21" width="20" height="20" rx="6"/><rect class="b" x="56" y="21" width="20" height="20" rx="6"/><rect class="g" x="84" y="21" width="20" height="20" rx="6"/>
+          <rect class="g" x="28" y="49" width="20" height="20" rx="6"/><rect class="g" x="56" y="49" width="20" height="20" rx="6"/><rect class="b" x="84" y="49" width="20" height="20" rx="6"/>
+          <rect class="shapeline" x="18" y="92" width="96" height="66" rx="14"/>
+          <rect class="b" x="28" y="101" width="20" height="20" rx="6"/><rect class="g" x="56" y="101" width="20" height="20" rx="6"/><rect class="g" x="84" y="101" width="20" height="20" rx="6"/>
+          <rect class="g" x="28" y="129" width="20" height="20" rx="6"/><rect class="b" x="56" y="129" width="20" height="20" rx="6"/>
+          <path class="k" stroke-width="3" d="M124 45h22M140 39l6 6-6 6"/><path class="k" stroke-width="3" d="M124 125h22M140 119l6 6-6 6"/>
+          <path class="disc" d="M158 27h140l16 18-16 18H158z"/><path class="k" stroke-width="3" d="M158 27h140l16 18-16 18H158z"/>
+          <text class="cap2" x="228" y="50" text-anchor="middle">a role</text>
+          <path class="disc" d="M158 107h140l16 18-16 18H158z"/><path class="k" stroke-width="3" d="M158 107h140l16 18-16 18H158z"/>
+          <text class="cap2" x="228" y="130" text-anchor="middle">an attribute</text>
+        </svg>
+        <figcaption><b>Found from the cases</b>The agent looks at all the cases and works out which roles and attributes cover the most of them. Those words are then tried, and the eval shows whether they work.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Done together, and by a job</h3>
+    <div class="limits two">
+      <div>
+        <h3>Approval, and discussion</h3>
+        <p>A person approves, for condensing as well as for improving. Beyond approval, the person can discuss with the agent how to go about it.</p>
+      </div>
+      <div>
+        <h3>The job continues</h3>
+        <p>Once the cases are condensed and approved, a job thinks about how to adapt the system. It can be the same job that found the cases.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Concept, December 2026. Where it shows up in daily use: <a href="talking-and-seeing.html" style="color:var(--agent)">Talking and seeing</a>.</footer>
+
+</div>
+</body>
+</html>
