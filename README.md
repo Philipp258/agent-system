@@ -71,7 +71,7 @@ Rules and notes are worth keeping in a git repository of your own, a private one
 ## What it doesn't do yet
 
 - It needs bb. The voice app and dd-link also work with Claude Code alone or any command, Desk doesn't.
-- It was built and is used by one person, on Linux with Claude Code. On a Mac (macOS 26) the steps above were gone through once on a new, empty bb, up to the point where an agent answers: there was no sign-in for it there. Other agents, several users on one server, and Windows aren't tried.
+- It was built and is used by one person, on Linux with Claude Code. On a Mac the steps above were gone through once on a new, empty bb, up to the point where an agent answers: there was no sign-in for it there. Other agents, several users on one server, and Windows aren't tried.
 - There is no installer for the whole; the steps above are the setup.
 - The part of the self-learning idea that tests changes against the cases is a description and a skill, not a finished program. Collecting, making cases and the changelog are in Desk.
 - The programs change quickly; there are no promises about staying compatible.
