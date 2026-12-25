@@ -133,7 +133,7 @@ Two setups, say one at home and one at work, are two folders on two machines. No
 - **One person built it and uses it every day**, on Linux with Claude Code: the voice app for months, Desk since December 2026. Other agents, several people on one server and Windows are not tried. On a Mac the setup above was gone through once, up to the point where an agent would answer.
 - **The third idea is the youngest.** Collecting, making cases with you and the changelog are in Desk. Checking a change against the cases is a method described in the `self-learning` skill, not a program.
 - **It needs bb** for Desk. The voice app and dd-link also work with Claude Code alone.
-- **Desk sends no notifications.** The inbox is a place you go to. For answers to something you dictated, dd-link can call a notification service of your choice.
+- **Desk sends no notifications.** The inbox is a place you go to. Answers to something you dictated stand in your conversation with the agent; dd-link can only tell you, by a command of your choice, when a message got no answer or a new device connected.
 - **Calls are made for English; German works too**, other languages are not tried. The voice app needs your own keys at the model providers.
 - **There is no installer** for the whole; the steps above are the setup. The programs change quickly, with no promise to stay compatible.
 
